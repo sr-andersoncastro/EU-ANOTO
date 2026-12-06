@@ -63,9 +63,9 @@ PAGES['Início']=()=>{
   const html=prev(),es=entries();
   const k=html.indexOf('class="kpis"'),end='</span></div></div>';
   const at=k<0?-1:html.indexOf(end,k);
-  const extra=GastosParcelas.card()+GastosOrc.card()+GastosContas.homeCard()+ringCard(es)+averageCard(es)+thirtyCard();
+  const extra=GastosComparar.miniCard()+GastosParcelas.card()+GastosOrc.card()+GastosContas.homeCard()+ringCard(es)+averageCard(es)+thirtyCard();
   return at<0?html+extra:html.slice(0,at+end.length)+extra+html.slice(at+end.length);
 };
 const prevRel=PAGES['Relatórios'];
-PAGES['Relatórios']=()=>{const h=prevRel(),at=h.indexOf('</section>')+10;return h.slice(0,at)+ringCard(entries())+h.slice(at)};
+PAGES['Relatórios']=()=>{const h=prevRel(),at=h.indexOf('</section>')+10;return h.slice(0,at)+GastosComparar.fullCard()+ringCard(entries())+h.slice(at)};
 })();

@@ -329,3 +329,15 @@ html[data-theme="dark"] .dup-card{background:linear-gradient(180deg,rgba(60,24,2
 .minis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 4px}
 .mini{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08)}
 .mini span{font-size:13px;opacity:.85}.mini strong{font-size:16px}
+
+/* ---------- Comparação ---------- */
+.cmp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid rgba(127,127,127,.2)}
+.cmp-row:first-child{border-top:0}
+.cmp-row small{display:block;opacity:.7;font-size:13px}
+.cmp-v{display:flex;flex-direction:column;align-items:flex-end}.cmp-v strong{font-size:18px}
+.cmp-d{font-weight:800;font-size:14px}
+.cmp-cats{padding:0 16px 12px}
+.cmp-cat{padding:10px 0;border-top:1px solid rgba(127,127,127,.2)}
+.cmp-bars{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.cmp-bars i{display:block;height:8px;border-radius:99px;min-width:2px}
+.cmp-bars .now{background:linear-gradient(90deg,#fb923c,#f97316)}.cmp-bars .before{background:rgba(148,163,184,.55)}
