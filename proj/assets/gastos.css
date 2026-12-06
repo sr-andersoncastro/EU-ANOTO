@@ -319,3 +319,13 @@ html[data-theme="dark"] .dup-card{background:linear-gradient(180deg,rgba(60,24,2
 .day-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);margin:6px 0;overflow:hidden}
 .day-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb923c,#f97316)}
 .day-sub{display:flex;justify-content:space-between;font-size:14px;opacity:.9}
+
+/* ---------- Painel: medidores e 30 dias ---------- */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px 14px}
+.gauge{display:flex;flex-direction:column;align-items:center;text-align:center}
+.gauge svg{width:100%;max-width:110px}
+.gauge-l{font-size:13px;opacity:.85;margin-top:-4px}
+.gauge-v{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 4px}
+.mini{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.08)}
+.mini span{font-size:13px;opacity:.85}.mini strong{font-size:16px}

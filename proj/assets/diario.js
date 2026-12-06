@@ -54,6 +54,7 @@ function dailyCard(es){
       <div class="day-sub"><span class="gain">+ ${money(d.gain)}</span><span class="loss">− ${money(d.loss)}</span></div></div>`}).join('');
   return card('calendar','Controle diário',kp+`<div class="day-list">${list}</div>`,'',false,'orange');
 }
+window.GastosDia={dayList,dailyCard};
 PAGES['Relatórios']=()=>{
   const es=entries();
   return dailyCard(es)+donutCard(es)+trendCard(es)+incomeCard(es)+`<div class="actions"><button type="button" class="btn" data-act="export" data-v="pdf">${ic('file')}PDF</button><button type="button" class="btn" data-act="export" data-v="xlsx">${ic('table')}Excel</button></div>`;

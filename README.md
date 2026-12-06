@@ -16,7 +16,7 @@ A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Dri
 Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
 
 ## Instalar e ativar (Android 8+)
-1. Instale o `EuAnotoGastos-v1.10.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+1. Instale o `EuAnotoGastos-v1.11.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
 2. Abra o app → **Ajustes → Leitura das notificações**.
 3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
 4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
@@ -64,3 +64,5 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 **Deslizar (1.9.0):** deslize para os lados para trocar entre Início, Extrato, Relatórios e Ajustes, com animação (também nos botões de baixo). Não age com janela aberta nem sobre barras que rolam de lado.
 
 **Controle diário (1.10.0):** Relatórios mostra o gasto médio por dia, o dia mais caro, dias sem gastos, saldo médio e a lista dia a dia. Saíram todos os campos de trabalho de aplicativo (Uber, 99, custo do trabalho) do lançamento, dos relatórios, do PDF e do Excel; a categoria "Motorista" virou "Trabalho".
+
+**Painel (1.11.0):** rosca única com ganhos (anel de fora) e gastos (anel de dentro), média do dia com medidores e gráfico dos últimos 30 dias. A rosca também aparece em Relatórios.
