@@ -16,7 +16,7 @@ A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Dri
 Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
 
 ## Instalar e ativar (Android 8+)
-1. Instale o `EuAnotoGastos-v1.15.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+1. Instale o `EuAnotoGastos-v1.15.1.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
 2. Abra o app → **Ajustes → Leitura das notificações**.
 3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
 4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
@@ -74,3 +74,5 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 **Comparação (1.14.0):** Relatórios e Painel comparam o período com o anterior (no Mês, com o mês passado nos mesmos dias já passados), com ganhos, gastos, saldo e variação por categoria.
 
 **Possíveis gastos e ganhos (1.15.0):** avisos de conta a pagar (luz, água, telefone/internet, gás, condomínio, boleto...) e de possíveis ganhos (estorno, reembolso, benefício, salário) aparecem como "Possível gasto/ganho" e nunca entram sozinhos. Também lê SMS dos bancos. Em Ajustes → Leitura das notificações dá para ligar "Procurar contas a pagar em qualquer app" (desligado por padrão). Fatura de cartão não é sugerida, para não duplicar as compras já lançadas.
+
+**Semana (1.15.1):** a semana vai sempre de segunda a domingo em todos os cálculos. Corrigido um deslocamento de 1 dia na comparação com a semana, o ano e o período anteriores.

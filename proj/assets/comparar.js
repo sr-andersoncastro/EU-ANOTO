@@ -1,7 +1,7 @@
 'use strict';
 /* Comparação com o período anterior (no "Mês": o mês passado, nos mesmos dias já passados). */
 (function(){
-const DAY=864e5,dn=d=>Math.round(Date.parse(d+'T12:00:00')/DAY);
+const DAY=864e5,dn=d=>Math.floor(Date.parse(d+"T12:00:00")/DAY);
 const ds=n=>{const d=new Date(n*DAY);return d.toISOString().slice(0,10)};
 function ranges(){
   const [s,e]=bounds(),t=today(),ce=e>t?t:e;
