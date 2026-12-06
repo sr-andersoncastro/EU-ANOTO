@@ -228,6 +228,6 @@ const anyBills=()=>{try{return !!(N&&N.anyBills&&N.anyBills())}catch(e){return f
 changeHandlers.anyBills=el=>{if(N&&N.setAnyBills)N.setAnyBills(el.checked)};
 changeHandlers.autoAdd=el=>{data.settings.autoAdd=el.checked;save();if(el.checked)refresh(true)};
 
-window.GastosCore={toEntry,guessCategory};
+window.GastosCore={toEntry,guessCategory,inboxCard,dupCard};
 render();refresh(true);
 })();

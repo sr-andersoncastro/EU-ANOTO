@@ -82,3 +82,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 **Assistente de pagamentos e deslizar fluido (1.17.0):** lembretes de boletos, fatura do cartão, contas e contas recorrentes, com notificação do Android 2 dias antes, 1 dia antes e no dia (às 9h por padrão); botão "Paguei" registra o gasto e já agenda o mês seguinte (fatura do cartão não cria lançamento, para não duplicar compras). Permissões novas: avisos (POST_NOTIFICATIONS) e reagendar depois de reiniciar o celular. A troca de páginas por gesto passou a acompanhar o dedo em tempo real, com a página vizinha já montada.
 
 **1.17.1:** o Painel mostra o card "Gastos recorrentes" com todas as contas fixas, o total aproximado por mês e o próximo vencimento de cada uma.
+
+### v1.18.0
+- Primeira página (Painel) reformulada em layout compacto: KPIs 2×2 com ícone ao lado, anéis 3D lado a lado (Ganhos e gastos / Gastos por categoria), "Dia a dia" com medidores e gráfico de 30 dias, comparação em 3 colunas e listas mais densas.

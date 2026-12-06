@@ -52,5 +52,6 @@ function miniCard(){
   if(!within(R.cur).length&&!within(R.prev).length)return '';
   return card('chart','Comparado ao período anterior',head(R)+`<div style="padding:0 16px 8px">${totalsRows(R)}</div>`,'',false,'blue');
 }
-window.GastosComparar={fullCard,miniCard,ranges};
+function stats(){const R=ranges();if(!R)return null;const a=totals(within(R.cur)),b=totals(within(R.prev));if(!within(R.cur).length&&!within(R.prev).length)return null;return{R,a,b}}
+window.GastosComparar={fullCard,miniCard,ranges,stats,delta};
 })();
