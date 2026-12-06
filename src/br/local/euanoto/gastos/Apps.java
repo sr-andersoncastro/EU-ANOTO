@@ -16,6 +16,7 @@ public final class Apps {
             {"com.picpay", "PicPay"},
             {"com.c6bank.app", "C6 Bank"},
             {"br.com.uol.ps.myaccount", "PagBank"},
+            {"io.cloudwalk.infinitepaydash", "InfinitePay"},
             {"com.google.android.apps.walletnfcrel", "Google Carteira"},
             {"com.samsung.android.spay", "Samsung Wallet"},
             {"com.google.android.apps.messaging", "Mensagens (SMS)"},
@@ -24,6 +25,8 @@ public final class Apps {
 
     public static String nameOf(String pkg) {
         for (String[] a : KNOWN) if (a[0].equals(pkg)) return a[1];
+        // Variações do app da InfinitePay (CloudWalk) também contam.
+        if (pkg != null && (pkg.startsWith("io.cloudwalk.infinitepay") || pkg.contains("infinitepay"))) return "InfinitePay";
         return null;
     }
 }

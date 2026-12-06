@@ -38,6 +38,8 @@ public final class NotifParser {
             "transferencia realizada", "transferencia efetuada", "enviou um pix", "debito em conta",
             "debito automatico", "recebeu seu pix", "recebeu o seu pix", "recebeu sua transferencia", "saque", "boleto pago", "pagamento de boleto", "pagamento de conta",
             "recarga", "voce transferiu"};
+    // Frases de saída mais soltas (InfinitePay etc.): só valem se a mensagem não indicar recebimento.
+    private static final String[] LOSS_LOOSE = {"pagamento de r$", "transferencia de r$", "pagamento no valor", "pago com sucesso", "pagamento enviado", "transferencia enviada"};
     private static final String[] GAIN_WEAK = {"recebeu", "recebido", "deposito", "credito em conta", "salario"};
 
     public static String norm(String s) {
@@ -98,6 +100,7 @@ public final class NotifParser {
         int kw;
         int gs = firstIndex(n, GAIN_STRONG);
         int ls = firstIndex(n, LOSS);
+        if (ls < 0 && gs < 0 && firstIndex(n, GAIN_WEAK) < 0) ls = firstIndex(n, LOSS_LOOSE);
         if (gs >= 0) {
             type = "gain";
             kw = gs;
@@ -115,7 +118,7 @@ public final class NotifParser {
 
         // Pega o valor mais perto de uma frase de movimentação (de preferência logo depois dela)
         // e ignora valores que vêm logo depois de "limite" ou "saldo".
-        String[] kws = "gain".equals(type) ? concat(GAIN_STRONG, GAIN_WEAK) : LOSS;
+        String[] kws = "gain".equals(type) ? concat(GAIN_STRONG, GAIN_WEAK) : concat(LOSS, LOSS_LOOSE);
         Matcher m = MONEY.matcher(original);
         long best = -1;
         int bestScore = Integer.MAX_VALUE, bestStart = -1, bestEnd = -1;
