@@ -113,3 +113,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.20.1
 - InfinitePay (io.cloudwalk.infinitepaydash) adicionada à lista de apps lidos; novas frases de saída reconhecidas ("Pagamento de R$ … realizado", "Transferência de R$ … enviada").
+
+### v1.20.2
+- Lista de apps lidos ampliada: Banco PAN, BTG Pactual, Neon, RecargaPay, Next, Revolut e Wise (pacotes conhecidos) e reconhecimento por trecho do nome para Sofisa, Digio, Agibank, Banco Bari, BMG, 99Pay, XP e BV.
