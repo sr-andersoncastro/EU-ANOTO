@@ -74,7 +74,7 @@ const cta=()=>`<button type="button" class="btn primary block" data-act="newEntr
 
 function entryRow(x){
   const gain=x.type==='gain';
-  const meta=[br(x.date),x.payment&&x.payment!=='Não informado'?x.payment:'',x.workCost?'Custo do trabalho':'',x.workSource||'',x.place?'📍 '+x.place:'',x.description||''].filter(Boolean).map(esc).join(' · ');
+  const meta=[br(x.date),x.payment&&x.payment!=='Não informado'?x.payment:'',x.installment?`Parcela ${x.installment.n}/${x.installment.of}`:'',x.place?'📍 '+x.place:'',x.description||''].filter(Boolean).map(esc).join(' · ');
   return row({icon:gain?'up':'down',tone:gain?'gain':'',title:esc(catName(x))+(x.item?' · '+esc(x.item):''),sub:meta,end:`${gain?'+':'−'} ${money(x.amount)}`,endCls:gain?'gain':'loss',act:'edit',id:x.id});
 }
 const entryList=es=>es.length?es.slice().sort(byRecent).map(entryRow).join(''):empty('Nenhum lançamento neste período.');

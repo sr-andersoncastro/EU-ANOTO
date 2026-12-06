@@ -41,5 +41,5 @@ Object.assign(acts,{
   learnForget:el=>{delete L()[el.dataset.k];save();drawLearned();render()},
   learnClear:async()=>{if(!await ask({title:'Esquecer tudo?',message:'O app volta a sugerir categorias só pelas regras padrão.',ok:'Esquecer'}))return;data.settings.learn={};save();drawLearned();render()}
 });
-window.GastosLearn={guess,count:()=>Object.keys(L()).length,keyOf};
+window.GastosLearn={learn,guess,count:()=>Object.keys(L()).length,keyOf};
 })();

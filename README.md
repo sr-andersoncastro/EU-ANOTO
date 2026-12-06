@@ -16,7 +16,7 @@ A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Dri
 Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
 
 ## Instalar e ativar (Android 8+)
-1. Instale o `EuAnotoGastos-v1.12.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+1. Instale o `EuAnotoGastos-v1.13.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
 2. Abra o app → **Ajustes → Leitura das notificações**.
 3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
 4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
@@ -68,3 +68,5 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 **Painel (1.11.0):** rosca única com ganhos (anel de fora) e gastos (anel de dentro), média do dia com medidores e gráfico dos últimos 30 dias. A rosca também aparece em Relatórios.
 
 **1.12.0:** aviso de orçamento ao chegar em 80% e ao estourar o limite (e card "Orçamento do mês" no Painel); o app aprende categorias com o que você salva (Ajustes → Categorias aprendidas); contas e carteiras com saldo próprio, escolha no lançamento e notificações que caem na conta de mesmo nome do banco.
+
+**Parcelas (1.13.0):** ao lançar uma despesa, escolha "Parcelado?" (2x a 12x); o valor digitado é o total e o app cria uma parcela por mês. O Painel mostra "Parcelas a pagar" e dá para apagar a parcela atual e as próximas.

@@ -49,6 +49,7 @@ function entryOK(e,d){
   if(e.item&&typeof e.item!=='string')return false;
   if(e.place!==undefined&&typeof e.place!=='string')return false;
   if(e.account!==undefined&&typeof e.account!=='string')return false;
+  if(e.installment!==undefined&&!(e.installment&&typeof e.installment.id==='string'&&Number.isInteger(e.installment.n)&&Number.isInteger(e.installment.of)&&e.installment.of>=2&&e.installment.of<=60&&e.installment.n>=1&&e.installment.n<=e.installment.of))return false;
   if(e.payment!==undefined&&!payMethods.includes(e.payment))return false;
   if(e.workSource!==undefined&&!workSources.includes(e.workSource))return false;
   if(e.workCost!==undefined&&typeof e.workCost!=='boolean')return false;
@@ -177,6 +178,7 @@ function sanitizeBackup(raw){
     const r={id:'',type:e.type,amount,date:e.date,category:catFor(e.category,e.type),created:Number.isFinite(e.created)?e.created:Date.now()};
     for(const [k,n] of [['description',250],['item',80],['place',120],['recurringId',100],['recurringDue',10]]){const v=str(e[k],n);if(v)r[k]=v}
     if(typeof e.account==='string'&&accIds.has(e.account))r.account=e.account;
+    if(e.installment&&typeof e.installment.id==='string'&&e.installment.id.length<=100&&Number.isInteger(e.installment.n)&&Number.isInteger(e.installment.of)&&e.installment.of>=2&&e.installment.of<=60&&e.installment.n>=1&&e.installment.n<=e.installment.of)r.installment={id:e.installment.id,n:e.installment.n,of:e.installment.of};
     if(payMethods.includes(e.payment))r.payment=e.payment;
     if(workSources.includes(e.workSource))r.workSource=e.workSource;
     if(typeof e.workCost==='boolean')r.workCost=e.workCost;
