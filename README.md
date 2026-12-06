@@ -88,3 +88,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.18.1
 - Início e Relatórios refeitos seguindo o desenho: Controle diário (4 indicadores + lançamentos diários com gráfico), Comparação com o período anterior com selo "Variação de gastos", anéis 3D lado a lado (Ganhos e gastos / Gastos por categoria), Evolução por dia, Ganhos por fonte e botões PDF/Excel. Menu "Extrato" passou a se chamar "Entradas".
+
+### v1.18.2
+- Sem repetição entre telas: os gráficos e quadros de análise (Controle diário, comparação, anéis, evolução, ganhos por fonte) ficam só em Relatórios. O Início mostra alertas, assistente de pagamentos, indicadores, gastos recorrentes, orçamento, parcelas, saldo por conta e últimos lançamentos.

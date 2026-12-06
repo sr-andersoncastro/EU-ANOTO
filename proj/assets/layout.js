@@ -142,9 +142,11 @@ const blocks=es=>controle(es)+comparacao()+rings(es)+evolucao(es)+fontes(es);
 
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 PAGES['Início']=()=>{
-  const es=entries(),C=window.GastosCore||{};
+  const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today()));
+  const n=ty=>es.filter(x=>x.type===ty).length;
+  const k=`<div class="mk-kpis">${kp('green','up','Ganhos',money(t.gain),n('gain')+' no período')}${kp('orange','down','Gastos',money(t.loss),n('loss')+' no período')}${kp('blue','wallet','Saldo do período',sgn(t.net),t.net>=0?'Positivo':'Negativo')}${kp('purple','dollar','Disponível hoje',sgn(data.opening+all.net),'Com saldo inicial')}</div>`;
   const recents=es.slice().sort(byRecent).slice(0,5);
-  return `<div class="mk">${C.inboxCard?C.inboxCard():''}${C.dupCard?C.dupCard():''}${GastosLembretes.assistCard()}${blocks(es)}${GastosLembretes.recurringCard()}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${card('list','Últimos lançamentos',entryList(recents),`<button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos${ic('chevron')}</button>`,true,'blue')}</div>`;
+  return `<div class="mk">${C.inboxCard?C.inboxCard():''}${C.dupCard?C.dupCard():''}${GastosLembretes.assistCard()}${k}${GastosLembretes.recurringCard()}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${card('list','Últimos lançamentos',entryList(recents),`<button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos${ic('chevron')}</button>`,true,'blue')}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */
