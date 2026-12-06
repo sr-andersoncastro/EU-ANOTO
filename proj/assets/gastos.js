@@ -59,8 +59,10 @@ function guessCategory(d){
 function localDay(ts){const d=new Date(ts||Date.now());return localDate(isNaN(d)?new Date():d)}
 function toEntry(d){
   const g=guessCategory(d),acc=window.GastosContas?GastosContas.match(d.app):'';
-  return {...(acc?{account:acc}:{}),id:uid(),type:d.type,category:g.category,item:g.item,amount:d.amount,date:localDay(d.ts),
-    description:String(d.desc||'').slice(0,200),payment:payMethods.includes(d.payment)?d.payment:'Não informado',created:Date.now()};
+  const pay=payMethods.includes(d.payment)&&d.payment!=='Não informado'?d.payment:(g.payment||'Não informado');
+  const account=acc||g.account||'';
+  return {...(account?{account}:{}),...(g.place?{place:g.place}:{}),id:uid(),type:d.type,category:g.category,item:g.item,amount:d.amount,date:localDay(d.ts),
+    description:String(d.desc||'').slice(0,200),payment:pay,created:Date.now()};
 }
 function entryValid(e){return Number.isSafeInteger(e.amount)&&e.amount>0&&dateOK(e.date)&&data.categories.some(c=>c.id===e.category&&c.type===e.type)}
 
@@ -127,7 +129,7 @@ PAGES['Ajustes']=()=>{
       m('wallet','Saldo inicial',money(data.opening),'opening')+
       m('copy','Procurar duplicados',(()=>{const c=GastosDup.counts();return c.tudo||c.tr?`${c.tudo} repetido(s) · ${c.tr} entrada×saída`:'Nenhum encontrado'})(),'dupOpen')+
       m('wallet','Contas e carteiras',window.GastosContas&&GastosContas.count()?`${GastosContas.count()} conta(s)`:'Nubank, dinheiro, Itaú…','accounts')+
-      m('tag','Categorias aprendidas',`${GastosLearn.count()} nome(s)`,'learnedOpen')+
+      m('tag','O que o app aprendeu',`${GastosLearn.count()} nome(s)`,'learnedOpen')+
       m('trash','Lixeira',`${data.trash.length} lançamento(s)`,'trash'),'',true,'purple')+
     card('sliders','Aparência',
       row({icon:isDark()?'moon':'sun',title:'Modo escuro',sub:'Fundo preto com janelas flutuantes',end:`<label class="switch"><input type="checkbox" data-change="theme" aria-label="Modo escuro"${isDark()?' checked':''}><span></span></label>`}),'',true,'blue')+

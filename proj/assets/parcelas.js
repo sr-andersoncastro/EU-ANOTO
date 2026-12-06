@@ -41,7 +41,7 @@ submitEntry=function(e){
   if(n<2||draft.id||draft.installment||draft.type!=='loss'){delete draft.inst;return baseSubmit(e)}
   const err=m=>{$('#entry-error').textContent=m};
   if(!Number.isSafeInteger(draft.amount)||draft.amount<n||!draft.category||!dateOK(draft.date)){err('Informe o valor total, a categoria e a data.');return}
-  delete draft.voiceText;delete draft.voiceWarning;delete draft.workOff;delete draft.inst;
+  delete draft.voiceText;delete draft.voiceWarning;delete draft.workOff;delete draft.inst;delete draft._autoPay;delete draft._autoAcc;
   const gid=uid(),parts=split(draft.amount,n),made=[];
   for(let i=0;i<n;i++){
     const rec={...draft,id:uid(),created:Date.now()+i,amount:parts[i],date:dateFor(draft.date,i),installment:{id:gid,n:i+1,of:n}};
