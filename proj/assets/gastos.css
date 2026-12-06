@@ -309,3 +309,13 @@ html[data-theme="dark"] .dup-card{background:linear-gradient(180deg,rgba(60,24,2
 .thermo i{display:block;width:8px;border-radius:3px;background:rgba(127,127,127,.35)}
 .thermo i:nth-child(1){height:8px}.thermo i:nth-child(2){height:12px}.thermo i:nth-child(3){height:16px}.thermo i:nth-child(4){height:20px}
 .thermo-line{display:flex;align-items:center;gap:8px;margin-top:4px}.thermo{margin-right:0;align-items:flex-end}
+
+/* ---------- Controle diário ---------- */
+.day-list{padding:4px 16px 12px}
+.day-row{padding:10px 0;border-top:1px solid rgba(127,127,127,.2)}
+.day-top{display:flex;justify-content:space-between;align-items:baseline}
+.day-top strong{font-size:16px;text-transform:capitalize}
+.day-net{font-weight:800;font-size:16px}
+.day-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);margin:6px 0;overflow:hidden}
+.day-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb923c,#f97316)}
+.day-sub{display:flex;justify-content:space-between;font-size:14px;opacity:.9}
