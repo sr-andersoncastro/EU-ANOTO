@@ -184,9 +184,13 @@ acts.budgets=()=>budgetsDialog();
 /* ---------- Contas recorrentes ---------- */
 function recurringDialog(){
   const list=data.recurring.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue));
-  sheet('recurring','Contas recorrentes',`<p class="text" style="margin-top:12px">Um lançamento só é criado quando você confirma o pagamento. Contas vencidas continuam na lista.</p>
-    <div class="card" style="margin-top:12px">${list.map(r=>row({icon:'repeat',title:esc(r.name),sub:`${r.type==='gain'?'Ganho · ':''}${money(r.amount)} · ${br(r.nextDue)} · ${r.active?'Ativa':'Pausada'}`,act:'editRecurring',id:r.id,end:`<button type="button" class="btn sm primary" data-act="payRecurring" data-id="${esc(r.id)}">${r.type==='gain'?'Recebi':'Pagar'}</button>`})).join('')||empty('Nenhuma conta cadastrada.')}</div>`,
-    `<button type="button" class="btn" data-act="reminders">${ic('bell')}Lembretes</button><button type="button" class="btn primary" data-act="editRecurring">Nova conta</button>`);
+  const mo=r=>r.frequency==='monthly'?r.amount:r.frequency==='weekly'?Math.round(r.amount*52/12):Math.round(r.amount/12);
+  const act=list.filter(r=>r.active),g=act.filter(r=>r.type==='gain').reduce((a,r)=>a+mo(r),0),l=act.filter(r=>r.type!=='gain').reduce((a,r)=>a+mo(r),0);
+  const FQ={monthly:'todo mês',weekly:'toda semana',yearly:'todo ano'};
+  const rowsOf=gain=>list.filter(r=>(r.type==='gain')===gain).map(r=>row({icon:gain?'up':'repeat',tone:gain?'gain':'',title:esc(r.name),sub:`<strong class="${gain?'gain':'loss'}">${gain?'+':'−'} ${money(r.amount)}</strong><br>${esc(br(r.nextDue))} · ${FQ[r.frequency]||''}${r.active?'':' · pausada'}`,act:'editRecurring',id:r.id,end:`<button type="button" class="btn sm primary" data-act="payRecurring" data-id="${esc(r.id)}">${gain?'Recebi':'Paguei'}</button>`})).join('');
+  const sec=(gain,title,tone)=>card(gain?'up':'down',title,rowsOf(gain)||empty(gain?'Nenhum ganho recorrente.':'Nenhum gasto recorrente.'),`<button type="button" class="link" data-act="editRecurring" data-type="${gain?'gain':'loss'}">Novo${ic('plus')}</button>`,true,tone);
+  sheet('recurring','Ganhos e gastos recorrentes',`<p class="hint" style="margin-top:12px">Por mês: <strong class="gain">+ ${money(g)}</strong> · <strong class="loss">− ${money(l)}</strong>. O lançamento só é criado quando você confirma.</p>${sec(false,'Gastos recorrentes','orange')}${sec(true,'Ganhos recorrentes','green')}`,
+    `<button type="button" class="btn" data-act="editRecurring" data-type="loss">${ic('down')}Gasto</button><button type="button" class="btn primary" data-act="editRecurring" data-type="gain">${ic('up')}Ganho</button>`);
 }
 function recurringEditor(key,newType){
   const r=data.recurring.find(r=>r.id===key)||{name:'',amount:0,nextDue:today(),frequency:'monthly',lead:1,payment:'Não informado',category:'',active:true,type:newType==='gain'?'gain':'loss'};

@@ -98,3 +98,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 ### v1.19.0
 - Início em quadros: Inserir gastos, Inserir ganhos, Ganhos e gastos recorrentes, Conferência de lançamentos automáticos e Conferência de boletos e contas (sempre visíveis), seguidos de indicadores, orçamento, parcelas, saldo por conta e últimos lançamentos.
 - Recorrentes agora aceitam ganhos (ex.: salário): botão "Recebi" cria o lançamento de ganho.
+
+### v1.19.1
+- Janela de recorrentes refeita: "Ganhos e gastos recorrentes", separada em Gastos e Ganhos, com total por mês, valor em destaque e botões Paguei/Recebi.
