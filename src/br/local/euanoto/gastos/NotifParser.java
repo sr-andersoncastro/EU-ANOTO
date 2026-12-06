@@ -157,6 +157,121 @@ public final class NotifParser {
         return d;
     }
 
+    // ---------- Contas a pagar e possíveis ganhos (o app só sugere; a pessoa decide) ----------
+
+    private static final String[][] BILLS = {
+            {"\\b(?:conta de luz|luz|energia|enel|cemig|cpfl|copel|light|equatorial|celesc|energisa|neoenergia|elektro)\\b", "Conta de luz"},
+            {"\\b(?:conta de agua|agua|sabesp|copasa|sanepar|caesb|cedae|embasa|saneago|corsan|compesa|cagece|esgoto|saneamento)\\b", "Conta de água"},
+            {"\\b(?:telefone|celular|vivo|claro|tim|oi|plano movel|internet|fibra|banda larga|net)\\b", "Conta de telefone/internet"},
+            {"\\b(?:gas|comgas|naturgy|ultragaz|supergasbras)\\b", "Conta de gás"},
+            {"\\b(?:condominio)\\b", "Condomínio"},
+            {"\\b(?:aluguel)\\b", "Aluguel"},
+            {"\\b(?:iptu)\\b", "IPTU"},
+            {"\\b(?:ipva|licenciamento|dpvat)\\b", "IPVA/licenciamento"},
+            {"\\b(?:seguro)\\b", "Seguro"},
+            {"\\b(?:mensalidade|escola|faculdade|curso)\\b", "Mensalidade"},
+            {"\\b(?:financiamento|prestacao|parcela)\\b", "Parcela/financiamento"},
+            {"\\b(?:assinatura|netflix|spotify|disney|prime|globoplay)\\b", "Assinatura"},
+            {"\\b(?:boleto)\\b", "Boleto"},
+            {"\\b(?:conta)\\b", "Conta a pagar"}
+    };
+    private static final String[] DUE = {
+            "vence", "vencimento", "vencera", "a pagar", "para pagar", "pague ", "pagar ate", "pendente",
+            "em aberto", "atrasad", "nova fatura", "fatura disponivel", "conta disponivel", "sua conta chegou",
+            "boleto disponivel", "2a via", "segunda via", "codigo de barras", "agendad", "sera debitad",
+            "vai ser debitad", "sera cobrad", "chegou"};
+    private static final String[] POSSIBLE_BLOCK = {
+            "codigo de verificacao", "codigo de seguranca", "senha", "token", "oferta", "simule", "emprestimo",
+            "pre-aprovad", "pre aprovad", "sorteio", "cupom", "indique", "ganhe ", "promocao", "fatura do cartao",
+            "fatura fechada", "fatura fechou", "limite"};
+    private static final Pattern DUE_DATE = Pattern.compile("(?:vence|vencimento|venc\\.?|ate)[^0-9]{0,18}(\\d{1,2})/(\\d{1,2})");
+    private static final String[] GAIN_POSSIBLE = {
+            "estorno", "reembolso", "restituicao", "cashback", "salario", "beneficio", "inss", "aposentadoria",
+            "foi creditado", "creditamos", "credito de", "bolsa familia", "fgts", "13o", "decimo terceiro"};
+
+    private static boolean isScheduled(String n) {
+        return n.contains("agendad") || n.contains("sera debitad") || n.contains("vai ser debitad") || n.contains("sera cobrad");
+    }
+
+    private static long firstMoney(String original, String n, boolean skipPenalty) {
+        Matcher m = MONEY.matcher(original);
+        while (m.find()) {
+            long c;
+            try {
+                c = cents(m.group(1));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (c <= 0 || c > 100_000_000L) continue;
+            String before = n.substring(Math.max(0, m.start() - 16), m.start());
+            if (before.contains("limite") || before.contains("saldo") || before.contains("multa") || before.contains("juros")) continue;
+            return c;
+        }
+        return -1;
+    }
+
+    /**
+     * Uma conta a pagar (luz, água, telefone, boleto...) ou um possível ganho (estorno, reembolso, salário...).
+     * Devolve um item marcado como "possible": só uma sugestão, a pessoa confirma ou ignora.
+     */
+    public static Detected parsePossible(String title, String body, long ts) {
+        String original = ((title == null ? "" : title) + ". " + (body == null ? "" : body)).trim();
+        String n = normKeep(original);
+        if (n.isEmpty() || n.indexOf("r$") < 0 || has(n, POSSIBLE_BLOCK)) return null;
+        long amount = firstMoney(original, n, true);
+        if (amount <= 0) return null;
+
+        Detected d = new Detected();
+        d.kind = "possible";
+        d.ts = ts;
+        d.payment = payment(n);
+        d.text = original.length() > 300 ? original.substring(0, 300) : original;
+
+        String label = null;
+        if (has(n, DUE)) {
+            for (String[] b : BILLS) {
+                if (Pattern.compile(b[0]).matcher(n).find()) {
+                    label = b[1];
+                    break;
+                }
+            }
+            // "fatura" sozinha costuma ser a do cartão (as compras já foram lançadas): só vale com uma conta conhecida.
+            if (label != null && label.equals("Conta a pagar") && !n.contains("conta de ") && !n.contains("sua conta")) label = null;
+        }
+        if (label != null) {
+            d.type = "loss";
+            d.amount = amount;
+            Matcher dm = DUE_DATE.matcher(n);
+            String when = n.contains("vence hoje") ? " · vence hoje" : n.contains("vence amanha") ? " · vence amanhã" : "";
+            if (when.isEmpty() && dm.find()) when = " · vence " + String.format("%02d/%02d", Integer.parseInt(dm.group(1)), Integer.parseInt(dm.group(2)));
+            d.desc = label + when;
+            return d;
+        }
+        if (has(n, GAIN_POSSIBLE) && !has(n, LOSS) ) {
+            d.type = "gain";
+            d.amount = amount;
+            String g = "Possível ganho";
+            if (n.contains("estorno")) g = "Estorno";
+            else if (n.contains("reembolso")) g = "Reembolso";
+            else if (n.contains("restituicao")) g = "Restituição";
+            else if (n.contains("cashback")) g = "Cashback";
+            else if (n.contains("salario")) g = "Salário";
+            else if (n.contains("inss") || n.contains("aposentadoria") || n.contains("beneficio")) g = "Benefício";
+            d.desc = g;
+            return d;
+        }
+        return null;
+    }
+
+    /** Primeiro tenta o caso claro; contas agendadas ou a vencer viram "possível". */
+    public static Detected parseAny(String title, String body, long ts) {
+        Detected d = parse(title, body, ts);
+        String n = norm(((title == null ? "" : title) + ". " + (body == null ? "" : body)));
+        if (d != null && !isScheduled(n)) return d;
+        Detected p = parsePossible(title, body, ts);
+        return p != null ? p : d;
+    }
+
     private static String[] concat(String[] a, String[] b) {
         String[] r = new String[a.length + b.length];
         System.arraycopy(a, 0, r, 0, a.length);

@@ -101,6 +101,16 @@ public final class Bridge {
         }
 
         @JavascriptInterface
+        public boolean anyBills() {
+            return Store.anyBills(a);
+        }
+
+        @JavascriptInterface
+        public void setAnyBills(boolean on) {
+            Store.setAnyBills(a, on);
+        }
+
+        @JavascriptInterface
         public void setApp(String pkg, boolean on) {
             Store.setApp(a, pkg, on);
         }

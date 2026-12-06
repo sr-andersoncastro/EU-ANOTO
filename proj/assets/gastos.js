@@ -38,7 +38,7 @@ const RULES=[
   ['food',/restaur|lanch|pizza|burger|ifood|padaria|cafe|sorvet|acai|mcdonald|habib|churrasc/],
   ['expense4',/sabesp|copasa|sanepar|corsan|cedae|saneago|\bagua\b/],
   ['expense5',/energia|enel|cemig|cpfl|celesc|copel|equatorial|\bluz\b/],
-  ['internet',/\bvivo\b|\bclaro\b|\btim\b|internet|telecom|\boi\b/],
+  ['internet',/\bvivo\b|\bclaro\b|\btim\b|internet|telecom|\boi\b|telefone|celular/],
   ['subscriptions',/netflix|spotify|disney|prime video|youtube|globoplay|hbo|assinatura/],
   ['rent',/aluguel|condominio|imobiliar/],
   ['expense6',/seguro/],
@@ -73,6 +73,8 @@ const when=ts=>{const d=new Date(ts);return isNaN(d)?'':d.toLocaleString('pt-BR'
 
 let flags={};
 const hot=id=>(flags[id]?.heat||0)>=3;
+const isPoss=d=>d.kind==='possible';
+const possLabel=d=>d.type==='gain'?'Possível ganho':'Possível gasto';
 const HC=['','#facc15','#fb923c','#f87171','#ef4444'];
 const thermo=h=>`<span class="thermo" title="${esc(GastosDupHeat[h])}" role="img" aria-label="Chance de repetido: ${h} de 4">${[1,2,3,4].map(i=>`<i style="${i<=h?'background:'+HC[h]+';box-shadow:0 0 6px '+HC[h]:''}"></i>`).join('')}</span>`;
 const GastosDupHeat=DupCore.HEAT;
@@ -85,7 +87,7 @@ function addPending(list){
 function refresh(force){
   pend=readPending();
   flags=GastosDup.flagPending(pend);
-  const autos=data.settings.autoAdd?pend.filter(p=>p.type==='loss'&&!hot(p.id)):[];
+  const autos=data.settings.autoAdd?pend.filter(p=>p.type==='loss'&&p.kind!=='possible'&&!hot(p.id)):[];
   if(autos.length){const n=addPending(autos);pend=readPending();if(n){toast(n===1?'1 gasto adicionado das notificações.':n+' gastos adicionados das notificações.');render()}}
   const key=pend.map(p=>p.id).join(',')+'|'+listenerOn();
   if(force||key!==lastKey){lastKey=key;if(page==='Início'||page==='Ajustes')render();if(openSheet('notifset'))drawNotifSettings()}
@@ -100,7 +102,7 @@ function inboxCard(){
   flags=GastosDup.flagPending(pend);
   if(!N)return '';
   if(pend.length){
-    const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
+    const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(isPoss(d)?`<br><strong style="color:#fbbf24">${possLabel(d)}</strong>`:'')+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
     return card('bell',`Detectados nas notificações (${pend.length})`,rows,`<button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
   }
   if(!listenerOn())return card('bell','Lançar sozinho pelas notificações',
@@ -153,10 +155,10 @@ const find=id=>pend.find(p=>p.id===id);
 function openNotif(id){
   const d=find(id);if(!d)return;
   const g=guessCategory(d),c=data.categories.find(c=>c.id===g.category);
-  sheet('notif',d.type==='gain'?'Ganho detectado':'Gasto detectado',
+  sheet('notif',isPoss(d)?possLabel(d):d.type==='gain'?'Ganho detectado':'Gasto detectado',
     `<div class="kpis" style="margin-top:12px"><div class="kpi ${d.type==='gain'?'green':'orange'}" style="grid-column:1/-1"><span class="kpi-label">${esc(d.desc||d.app)}</span><strong class="kpi-value">${signed(d)}</strong><span class="kpi-sub">${esc(d.app)} · ${when(d.ts)} · ${esc(d.payment)} · ${esc(c?c.name:'')}</span></div></div>
-     ${flags[d.id]?`<div class="notice" style="margin-top:12px;border-color:#f87171"><span class="thermo-line">${thermo(flags[d.id].heat)}<strong>${esc(GastosDupHeat[flags[d.id].heat])}</strong></span><br>${flags[d.id].kind==='entry'?`Já existe um lançamento igual: ${esc(catName(flags[d.id].entry))} de ${money(flags[d.id].entry.amount)} em ${flags[d.id].entry.date.split('-').reverse().join('/')}.`:`Outra notificação do mesmo valor chegou há poucos minutos (${esc(flags[d.id].other.app)}).`} Se for a mesma compra, toque em Ignorar.</div>`:''}${d.type==='gain'?'<div class="notice" style="margin-top:12px"><strong>Dinheiro que entrou</strong><br>O app não sabe se isso é renda sua, um reembolso ou dinheiro de outra pessoa. Você decide: adicionar como ganho, editar antes ou ignorar. Se quiser, decida depois — ele fica guardado aqui.</div>':''}<p class="hint">Texto da notificação:</p><div class="notif-raw">${esc(d.text||'')}</div>`,
-    `${d.type==='gain'?'<button type="button" class="btn block" data-act="close" style="flex-basis:100%">Decidir depois</button>':''}<button type="button" class="btn" data-act="notifSkip" data-id="${esc(d.id)}">Ignorar</button><button type="button" class="btn" data-act="notifEdit" data-id="${esc(d.id)}">Editar</button><button type="button" class="btn primary" data-act="notifAdd" data-id="${esc(d.id)}">Adicionar</button>`);
+     ${flags[d.id]?`<div class="notice" style="margin-top:12px;border-color:#f87171"><span class="thermo-line">${thermo(flags[d.id].heat)}<strong>${esc(GastosDupHeat[flags[d.id].heat])}</strong></span><br>${flags[d.id].kind==='entry'?`Já existe um lançamento igual: ${esc(catName(flags[d.id].entry))} de ${money(flags[d.id].entry.amount)} em ${flags[d.id].entry.date.split('-').reverse().join('/')}.`:`Outra notificação do mesmo valor chegou há poucos minutos (${esc(flags[d.id].other.app)}).`} Se for a mesma compra, toque em Ignorar.</div>`:''}${isPoss(d)?`<div class="notice" style="margin-top:12px;border-color:#fbbf24"><strong>${possLabel(d)}</strong><br>${d.type==='gain'?'Parece um dinheiro que entrou (estorno, reembolso, benefício...). Confirme se é seu antes de adicionar.':'Parece uma conta a pagar que ainda pode não ter sido paga. Adicione como gasto só quando pagar, ou ignore se já lançou.'} Ele não entra sozinho.</div>`:''}${d.type==='gain'&&!isPoss(d)?'<div class="notice" style="margin-top:12px"><strong>Dinheiro que entrou</strong><br>O app não sabe se isso é renda sua, um reembolso ou dinheiro de outra pessoa. Você decide: adicionar como ganho, editar antes ou ignorar. Se quiser, decida depois — ele fica guardado aqui.</div>':''}<p class="hint">Texto da notificação:</p><div class="notif-raw">${esc(d.text||'')}</div>`,
+    `${d.type==='gain'||isPoss(d)?'<button type="button" class="btn block" data-act="close" style="flex-basis:100%">Decidir depois</button>':''}<button type="button" class="btn" data-act="notifSkip" data-id="${esc(d.id)}">Ignorar</button><button type="button" class="btn" data-act="notifEdit" data-id="${esc(d.id)}">Editar</button><button type="button" class="btn primary" data-act="notifAdd" data-id="${esc(d.id)}">Adicionar</button>`);
 }
 const afterChange=()=>{closeSheet('notif');pend=readPending();lastKey='';refresh(true)};
 Object.assign(acts,{
@@ -169,7 +171,7 @@ Object.assign(acts,{
     editingNotif=d.id;draft=e;moreOpen=false;entryForm();
   },
   notifAll:async()=>{
-    const okList=pend.filter(p=>!hot(p.id)),skipped=pend.length-okList.length;
+    const okList=pend.filter(p=>!hot(p.id)&&!isPoss(p)),skipped=pend.length-okList.length;
     if(!okList.length){notice('Nada para adicionar',skipped?'Os itens da fila parecem repetidos. Abra cada um para decidir.':'Fila vazia.');return}
     if(!await ask({title:'Adicionar todos?',message:`${okList.length} lançamento(s) serão adicionados com a categoria sugerida. Você pode editar depois no Extrato.${skipped?` ${skipped} provável(is) repetido(s) ficam de fora.`:''}`,ok:'Adicionar'}))return;
     const n=addPending(okList);toast(n+' lançamento(s) adicionado(s).');lastKey='';refresh(true);
@@ -205,10 +207,13 @@ function drawNotifSettings(){
     ${sorted.map(a=>`<label class="app-line"><input type="checkbox" data-change="notifApp" data-pkg="${esc(a.pkg)}"${a.enabled?' checked':''}><span>${esc(a.name)}<small>${a.installed?'Instalado':'Não instalado'}</small></span></label>`).join('')}
     <h3>Ao detectar</h3>
     <label class="app-line"><input type="checkbox" data-change="autoAdd"${data.settings.autoAdd?' checked':''}><span>Adicionar gastos sozinho, sem perguntar<small>Só gastos. Pix recebido e outros ganhos sempre esperam a sua decisão.</small></span></label>
+    <label class="app-line"><input type="checkbox" data-change="anyBills"${anyBills()?' checked':''}><span>Procurar contas a pagar em qualquer app<small>Luz, água, telefone, boletos. Olha só avisos de conta com vencimento e valor, de qualquer app; o resto é descartado. Eles aparecem como "Possível gasto" e nunca entram sozinhos.</small></span></label>
     <p class="hint">O app não tem acesso à internet: nada sai do seu aparelho. Só são guardados valor, nome do local, forma de pagamento e hora.</p>`);
 }
 Object.assign(acts,{notifAccess:()=>N&&N.openAccessSettings(),notifInfo:()=>N&&N.openAppInfo()});
 changeHandlers.notifApp=el=>{if(N)N.setApp(el.dataset.pkg,el.checked)};
+const anyBills=()=>{try{return !!(N&&N.anyBills&&N.anyBills())}catch(e){return false}};
+changeHandlers.anyBills=el=>{if(N&&N.setAnyBills)N.setAnyBills(el.checked)};
 changeHandlers.autoAdd=el=>{data.settings.autoAdd=el.checked;save();if(el.checked)refresh(true)};
 
 window.GastosCore={toEntry,guessCategory};

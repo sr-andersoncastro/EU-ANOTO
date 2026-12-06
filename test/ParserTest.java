@@ -22,6 +22,21 @@ public class ParserTest {
         if (d != null) fails++;
     }
 
+    static void poss(String title, String body, String type, long cents, String descContains) {
+        Detected d = NotifParser.parseAny(title, body, 0);
+        String label = title + " | " + body;
+        boolean good = d != null && "possible".equals(d.kind) && d.type.equals(type) && d.amount == cents
+                && (descContains == null || d.desc.toLowerCase().contains(descContains.toLowerCase()));
+        System.out.println((good ? "ok     possível " : "FALHOU possível ") + (d == null ? "(nada)" : d.type + " " + d.amount + " [" + d.desc + "] " + d.kind) + "  <- " + label);
+        if (!good) fails++;
+    }
+
+    static void notPoss(String title, String body) {
+        Detected d = NotifParser.parsePossible(title, body, 0);
+        System.out.println((d == null ? "ok     não sugere" : "FALHOU sugeriu: " + d.desc) + "  <- " + title + " | " + body);
+        if (d != null) fails++;
+    }
+
     public static void main(String[] a) {
         ok("Compra aprovada", "Compra de R$ 45,90 aprovada em MERCADO EXTRA no cartão de crédito.", "loss", 4590, "MERCADO EXTRA", "Cartão de crédito");
         ok("Compra no débito aprovada", "R$ 1.234,56 em POSTO IPIRANGA", "loss", 123456, "POSTO IPIRANGA", "Cartão de débito");
@@ -45,6 +60,20 @@ public class ParserTest {
         none("Novidade", "Conheça o novo cartão.");
         none("Limite", "Seu limite aumentou para R$ 3.000,00");
         System.out.println(fails == 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + fails + " FALHA(S)");
+        // Contas a pagar e possíveis ganhos: só sugestão
+        poss("Enel", "Sua conta de luz de R$ 187,45 vence em 10/12.", "loss", 18745, "luz");
+        poss("Sabesp", "Conta de água disponível: R$ 92,30. Vencimento 15/12.", "loss", 9230, "água");
+        poss("Vivo", "Sua fatura do celular chegou: R$ 119,90, vence dia 08/12.", "loss", 11990, "telefone");
+        poss("Claro", "Conta de internet de R$ 99,90 vence amanhã.", "loss", 9990, "amanhã");
+        poss("Banco", "Boleto disponível para pagar: R$ 450,00. Vence hoje.", "loss", 45000, "Boleto");
+        poss("Itaú", "Débito automático agendado de R$ 210,00 para a conta de energia.", "loss", 21000, "luz");
+        poss("Condomínio", "Boleto do condomínio R$ 680,00 vence em 05/12", "loss", 68000, "Condom");
+        poss("Banco", "Estorno de R$ 59,90 creditado na sua conta.", "gain", 5990, "Estorno");
+        poss("INSS", "Seu benefício de R$ 1.412,00 foi creditado.", "gain", 141200, "Benef");
+        notPoss("Fatura do cartão", "Sua fatura do cartão fechou em R$ 1.500,00, vence dia 10.");
+        notPoss("Oferta", "Conta digital com oferta de R$ 100,00 de desconto!");
+        notPoss("Código", "Código de verificação 123456. Conta de R$ 50,00.");
+        notPoss("Novidade", "Ative a conta e ganhe R$ 20,00.");
         if (fails > 0) System.exit(1);
     }
 }

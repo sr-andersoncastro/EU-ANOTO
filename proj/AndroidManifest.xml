@@ -15,6 +15,8 @@
         <package android:name="br.com.uol.ps.myaccount"/>
         <package android:name="com.google.android.apps.walletnfcrel"/>
         <package android:name="com.samsung.android.spay"/>
+        <package android:name="com.google.android.apps.messaging"/>
+        <package android:name="com.samsung.android.messaging"/>
     </queries>
     <application android:allowBackup="false" android:icon="@drawable/ic_launcher" android:label="Eu Anoto Gastos" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
         <activity android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" android:exported="true" android:name="br.local.euanoto.gastos.MainActivity" android:screenOrientation="portrait">

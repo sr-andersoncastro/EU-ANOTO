@@ -17,11 +17,13 @@ public final class Detected {
     public long ts;
     /** Texto da notificação, só para a pessoa conferir antes de aceitar. */
     public String text = "";
+    /** "" = reconhecido com clareza; "possible" = parece uma conta a pagar ou um possível ganho, a pessoa decide. */
+    public String kind = "";
 
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
         o.put("id", id).put("pkg", pkg).put("app", app).put("type", type).put("amount", amount)
-                .put("desc", desc).put("payment", payment).put("ts", ts).put("text", text);
+                .put("desc", desc).put("payment", payment).put("ts", ts).put("text", text).put("kind", kind);
         return o;
     }
 
@@ -36,6 +38,7 @@ public final class Detected {
         d.payment = o.optString("payment", "Não informado");
         d.ts = o.optLong("ts");
         d.text = o.optString("text");
+        d.kind = o.optString("kind", "");
         return d;
     }
 }

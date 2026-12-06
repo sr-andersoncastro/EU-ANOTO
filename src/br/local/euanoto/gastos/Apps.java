@@ -17,7 +17,9 @@ public final class Apps {
             {"com.c6bank.app", "C6 Bank"},
             {"br.com.uol.ps.myaccount", "PagBank"},
             {"com.google.android.apps.walletnfcrel", "Google Carteira"},
-            {"com.samsung.android.spay", "Samsung Wallet"}
+            {"com.samsung.android.spay", "Samsung Wallet"},
+            {"com.google.android.apps.messaging", "Mensagens (SMS)"},
+            {"com.samsung.android.messaging", "Mensagens Samsung (SMS)"}
     };
 
     public static String nameOf(String pkg) {

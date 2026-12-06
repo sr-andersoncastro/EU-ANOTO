@@ -19,7 +19,10 @@ public class NotifService extends NotificationListenerService {
         try {
             String pkg = sbn.getPackageName();
             String app = Apps.nameOf(pkg);
-            if (app == null || !Store.appEnabled(this, pkg)) return;
+            boolean known = app != null;
+            if (known && !Store.appEnabled(this, pkg)) return;
+            // Apps fora da lista só são olhados se a pessoa ligou "procurar contas em qualquer app".
+            if (!known && (!Store.anyBills(this) || pkg.equals(getPackageName()))) return;
             Notification n = sbn.getNotification();
             if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
             Bundle x = n.extras;
@@ -27,8 +30,16 @@ public class NotifService extends NotificationListenerService {
             String title = str(x.getCharSequence(Notification.EXTRA_TITLE));
             String text = str(x.getCharSequence(Notification.EXTRA_BIG_TEXT));
             if (text.isEmpty()) text = str(x.getCharSequence(Notification.EXTRA_TEXT));
-            Detected d = NotifParser.parse(title, text, sbn.getPostTime());
+            Detected d = known ? NotifParser.parseAny(title, text, sbn.getPostTime()) : NotifParser.parsePossible(title, text, sbn.getPostTime());
             if (d == null) return;
+            if (!known) {
+                if (!"loss".equals(d.type)) return;   // fora da lista, só contas a pagar
+                try {
+                    app = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
+                } catch (Throwable e) {
+                    app = pkg;
+                }
+            }
             d.pkg = pkg;
             d.app = app;
             d.id = sha1(pkg + "|" + title + "|" + text + "|" + (sbn.getPostTime() / 60000L));

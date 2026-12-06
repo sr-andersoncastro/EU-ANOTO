@@ -78,6 +78,14 @@ public final class Store {
     }
 
     // ---- apps monitorados ----
+    public static boolean anyBills(Context c) {
+        return p(c).getBoolean("any_bills", false);
+    }
+
+    public static void setAnyBills(Context c, boolean on) {
+        p(c).edit().putBoolean("any_bills", on).apply();
+    }
+
     public static boolean appEnabled(Context c, String pkg) {
         return !p(c).getStringSet("off", new HashSet<String>()).contains(pkg);
     }
