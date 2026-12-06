@@ -16,7 +16,7 @@ A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Dri
 Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
 
 ## Instalar e ativar (Android 8+)
-1. Instale o `EuAnotoGastos-v1.16.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+1. Instale o `EuAnotoGastos-v1.17.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
 2. Abra o app → **Ajustes → Leitura das notificações**.
 3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
 4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
@@ -78,3 +78,5 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 **Semana (1.15.1):** a semana vai sempre de segunda a domingo em todos os cálculos. Corrigido um deslocamento de 1 dia na comparação com a semana, o ano e o período anteriores.
 
 **Aprende com você (1.16.0):** guarda por nome (ex.: "Padaria Sol") a última categoria, item, pagamento, conta, local e valor; ao digitar ou receber esse nome por notificação, já vem preenchido. Sugere os nomes que você já usou, começa lançamentos novos com a forma de pagamento e a conta que você mais usa e, na primeira vez, aprende com os lançamentos que já existem. Veja e apague em Ajustes → O que o app aprendeu.
+
+**Assistente de pagamentos e deslizar fluido (1.17.0):** lembretes de boletos, fatura do cartão, contas e contas recorrentes, com notificação do Android 2 dias antes, 1 dia antes e no dia (às 9h por padrão); botão "Paguei" registra o gasto e já agenda o mês seguinte (fatura do cartão não cria lançamento, para não duplicar compras). Permissões novas: avisos (POST_NOTIFICATIONS) e reagendar depois de reiniciar o celular. A troca de páginas por gesto passou a acompanhar o dedo em tempo real, com a página vizinha já montada.

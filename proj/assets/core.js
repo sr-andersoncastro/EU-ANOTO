@@ -32,7 +32,7 @@ catch(e){document.body.innerHTML='<main><h1>Não foi possível abrir seus dados<
 
 function normalized(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
 function ensureExtras(){
-  data.budgets??={};data.accounts??=[];data.recurring??=[];data.trash??=[];data.settings??={locationEnabled:false};data.settings.backupInterval??='change';
+  data.budgets??={};data.accounts??=[];data.bills??=[];data.recurring??=[];data.trash??=[];data.settings??={locationEnabled:false};data.settings.backupInterval??='change';
   if(data.featuresVersion!==7){
     for(const [id,name] of [['fuel','Combustível'],['food','Alimentação'],['leisure','Lazer'],['rent','Aluguel'],['internet','Internet'],['subscriptions','Assinaturas'],['workfees','Taxas de aplicativo']])
       if(!data.categories.some(c=>c.id===id||normalized(c.name)===normalized(name)))data.categories.push({id,name,type:'loss',items:[]});
@@ -62,6 +62,7 @@ function valid(d){
   if(new Set(d.categories.map(c=>c.id)).size!==d.categories.length)return false;
   if(!d.entries.every(e=>entryOK(e,d))||new Set(d.entries.map(e=>e.id)).size!==d.entries.length)return false;
   if(d.accounts!==undefined&&(!Array.isArray(d.accounts)||!d.accounts.every(a=>a&&typeof a.id==='string'&&ID_RE.test(a.id)&&typeof a.name==='string'&&a.name.length<=60&&Number.isSafeInteger(a.opening))||new Set(d.accounts.map(a=>a.id)).size!==d.accounts.length))return false;
+  if(d.bills!==undefined&&(!Array.isArray(d.bills)||!d.bills.every(b=>b&&typeof b.id==='string'&&ID_RE.test(b.id)&&typeof b.name==='string'&&b.name.length<=120&&Number.isSafeInteger(b.amount)&&b.amount>=0&&dateOK(b.date)&&['boleto','cartao','conta','outro'].includes(b.kind)&&['none','monthly'].includes(b.repeat))||new Set(d.bills.map(b=>b.id)).size!==d.bills.length))return false;
   if(d.settings&&typeof d.settings!=='object')return false;
   if(d.settings?.backupInterval!==undefined&&!['change','hour','day'].includes(d.settings.backupInterval))return false;
   if(d.budgets!==undefined&&(!d.budgets||Array.isArray(d.budgets)||typeof d.budgets!=='object'||!Object.entries(d.budgets).every(([k,v])=>d.categories.some(c=>c.id===k&&c.type==='loss')&&Number.isSafeInteger(v)&&v>0)))return false;
@@ -136,7 +137,7 @@ function save(){
   else localStorage.setItem(KEY,text);
   backupDirty=true;clearTimeout(backupTimer);
   if(backupStatus?.enabled)backupTimer=setTimeout(()=>writeCloudBackup(false),1500);
-  if(window.AndroidPlus)AndroidPlus.call('schedule','',JSON.stringify([data.recurring.filter(r=>r.active).map(r=>({id:r.id,date:r.nextDue,lead:r.lead}))]));
+  if(window.AndroidPlus)AndroidPlus.call('schedule','',JSON.stringify(window.GastosLembretes?[GastosLembretes.items(),GastosLembretes.hour()]:[data.recurring.filter(r=>r.active).map(r=>({id:r.id,date:r.nextDue,lead:r.lead}))]));
 }
 
 /* Importação tolerante: aproveita o que for válido de um backup fora do padrão exato
@@ -172,6 +173,12 @@ function sanitizeBackup(raw){
   const accounts=[];
   for(const a of Array.isArray(raw.accounts)?raw.accounts:[]){if(!a||typeof a.name!=='string'||!a.name.trim())continue;const id=okId(a.id)&&!accounts.some(x=>x.id===a.id)?a.id:uid();accounts.push({id,name:a.name.trim().slice(0,60),opening:Number.isSafeInteger(a.opening)?a.opening:0})}
   const accIds=new Set(accounts.map(a=>a.id));
+  const bills=[];
+  for(const b of Array.isArray(raw.bills)?raw.bills:[]){
+    const amount=Math.round(Number(b?.amount));
+    if(!b||typeof b.name!=='string'||!b.name.trim()||!Number.isSafeInteger(amount)||amount<0||!dateOK(b.date))continue;
+    bills.push({id:okId(b.id)&&!bills.some(x=>x.id===b.id)?b.id:uid(),name:b.name.trim().slice(0,120),amount,date:b.date,kind:['boleto','cartao','conta','outro'].includes(b.kind)?b.kind:'conta',repeat:b.repeat==='monthly'?'monthly':'none'});
+  }
   const cleanEntry=e=>{
     const amount=Math.round(Number(e?.amount));
     if(!e||!['gain','loss'].includes(e.type)||!Number.isSafeInteger(amount)||amount<=0||!dateOK(e.date))return null;
@@ -202,8 +209,8 @@ function sanitizeBackup(raw){
     const rec={id:okId(r.id)&&!recurring.some(x=>x.id===r.id)?r.id:uid(),name:r.name.slice(0,120),amount,category:id,nextDue:r.nextDue,frequency:['monthly','weekly','yearly'].includes(r.frequency)?r.frequency:'monthly',anchor:Number.isInteger(r.anchor)&&r.anchor>=1&&r.anchor<=31?r.anchor:Number(r.nextDue.slice(8)),lead:Number.isInteger(r.lead)&&r.lead>=0&&r.lead<=30?r.lead:1,payment:payMethods.includes(r.payment)?r.payment:'Não informado',active:r.active!==false};
     recurring.push(rec);
   }
-  const out={version:1,opening:Number.isSafeInteger(raw.opening)?raw.opening:0,categories:cats,entries,budgets,recurring,trash,accounts,
-    settings:{locationEnabled:false,learn:(()=>{const o={};if(raw.settings?.learn&&typeof raw.settings.learn==='object'&&!Array.isArray(raw.settings.learn))for(const [k,v] of Object.entries(raw.settings.learn).slice(0,500)){const id=idMap.get(v?.cat);if(k.length<=60&&id&&Number.isInteger(v.n)){const r={cat:id,n:Math.max(1,Math.min(999,v.n))};if(typeof v.item==='string'&&v.item.length<=80)r.item=v.item;if(payMethods.includes(v.pay))r.pay=v.pay;if(typeof v.acc==='string'&&accIds.has(v.acc))r.acc=v.acc;if(typeof v.place==='string'&&v.place.length<=120)r.place=v.place;if(Number.isSafeInteger(v.amt)&&v.amt>0)r.amt=v.amt;if(typeof v.d==='string'&&v.d.length<=80)r.d=v.d;o[k]=r}}return o})(),autoAdd:raw.settings?.autoAdd===true,dupLevel:['alta','media','baixa'].includes(raw.settings?.dupLevel)?raw.settings.dupLevel:'media',dupIgnore:Array.isArray(raw.settings?.dupIgnore)?raw.settings.dupIgnore.filter(x=>typeof x==='string'&&x.length<80).slice(-2000):[],backupInterval:['change','hour','day'].includes(raw.settings?.backupInterval)?raw.settings.backupInterval:'change'}};
+  const out={version:1,opening:Number.isSafeInteger(raw.opening)?raw.opening:0,categories:cats,entries,budgets,recurring,trash,accounts,bills,
+    settings:{locationEnabled:false,remindHour:Number.isInteger(raw.settings?.remindHour)&&raw.settings.remindHour>=0&&raw.settings.remindHour<=23?raw.settings.remindHour:9,learn:(()=>{const o={};if(raw.settings?.learn&&typeof raw.settings.learn==='object'&&!Array.isArray(raw.settings.learn))for(const [k,v] of Object.entries(raw.settings.learn).slice(0,500)){const id=idMap.get(v?.cat);if(k.length<=60&&id&&Number.isInteger(v.n)){const r={cat:id,n:Math.max(1,Math.min(999,v.n))};if(typeof v.item==='string'&&v.item.length<=80)r.item=v.item;if(payMethods.includes(v.pay))r.pay=v.pay;if(typeof v.acc==='string'&&accIds.has(v.acc))r.acc=v.acc;if(typeof v.place==='string'&&v.place.length<=120)r.place=v.place;if(Number.isSafeInteger(v.amt)&&v.amt>0)r.amt=v.amt;if(typeof v.d==='string'&&v.d.length<=80)r.d=v.d;o[k]=r}}return o})(),autoAdd:raw.settings?.autoAdd===true,dupLevel:['alta','media','baixa'].includes(raw.settings?.dupLevel)?raw.settings.dupLevel:'media',dupIgnore:Array.isArray(raw.settings?.dupIgnore)?raw.settings.dupIgnore.filter(x=>typeof x==='string'&&x.length<80).slice(-2000):[],backupInterval:['change','hour','day'].includes(raw.settings?.backupInterval)?raw.settings.backupInterval:'change'}};
   if(!valid(out)||(!entries.length&&!cats.length))return null;
   return{data:out,report:rep,counts:{entries:entries.length,categories:cats.length,recurring:recurring.length,trash:trash.length}};
 }

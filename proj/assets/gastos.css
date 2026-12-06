@@ -341,3 +341,11 @@ html[data-theme="dark"] .dup-card{background:linear-gradient(180deg,rgba(60,24,2
 .cmp-bars{display:flex;flex-direction:column;gap:3px;margin:6px 0}
 .cmp-bars i{display:block;height:8px;border-radius:99px;min-width:2px}
 .cmp-bars .now{background:linear-gradient(90deg,#fb923c,#f97316)}.cmp-bars .before{background:rgba(148,163,184,.55)}
+
+/* ---------- Deslizar entre páginas ---------- */
+html{overflow-x:clip}
+#main{touch-action:pan-y}
+.swipe-ghost{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;overflow:hidden;z-index:1;pointer-events:none;contain:layout paint;backface-visibility:hidden}
+#main{backface-visibility:hidden}
+html.swiping nav,html.swiping .topbar,html.swiping .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.swiping *{scroll-behavior:auto!important}

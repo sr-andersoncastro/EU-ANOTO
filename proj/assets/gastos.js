@@ -128,6 +128,7 @@ PAGES['Ajustes']=()=>{
       m('repeat','Contas recorrentes',due?`${due} vencida(s) ou vencendo`:`${data.recurring.length} cadastrada(s)`,'recurring')+
       m('wallet','Saldo inicial',money(data.opening),'opening')+
       m('copy','Procurar duplicados',(()=>{const c=GastosDup.counts();return c.tudo||c.tr?`${c.tudo} repetido(s) · ${c.tr} entrada×saída`:'Nenhum encontrado'})(),'dupOpen')+
+      m('bell','Lembretes de pagamento',window.GastosLembretes&&GastosLembretes.count()?`${GastosLembretes.count()} a pagar`:'Boletos, cartão e contas','bills')+
       m('wallet','Contas e carteiras',window.GastosContas&&GastosContas.count()?`${GastosContas.count()} conta(s)`:'Nubank, dinheiro, Itaú…','accounts')+
       m('tag','O que o app aprendeu',`${GastosLearn.count()} nome(s)`,'learnedOpen')+
       m('trash','Lixeira',`${data.trash.length} lançamento(s)`,'trash'),'',true,'purple')+
@@ -160,13 +161,22 @@ function openNotif(id){
   sheet('notif',isPoss(d)?possLabel(d):d.type==='gain'?'Ganho detectado':'Gasto detectado',
     `<div class="kpis" style="margin-top:12px"><div class="kpi ${d.type==='gain'?'green':'orange'}" style="grid-column:1/-1"><span class="kpi-label">${esc(d.desc||d.app)}</span><strong class="kpi-value">${signed(d)}</strong><span class="kpi-sub">${esc(d.app)} · ${when(d.ts)} · ${esc(d.payment)} · ${esc(c?c.name:'')}</span></div></div>
      ${flags[d.id]?`<div class="notice" style="margin-top:12px;border-color:#f87171"><span class="thermo-line">${thermo(flags[d.id].heat)}<strong>${esc(GastosDupHeat[flags[d.id].heat])}</strong></span><br>${flags[d.id].kind==='entry'?`Já existe um lançamento igual: ${esc(catName(flags[d.id].entry))} de ${money(flags[d.id].entry.amount)} em ${flags[d.id].entry.date.split('-').reverse().join('/')}.`:`Outra notificação do mesmo valor chegou há poucos minutos (${esc(flags[d.id].other.app)}).`} Se for a mesma compra, toque em Ignorar.</div>`:''}${isPoss(d)?`<div class="notice" style="margin-top:12px;border-color:#fbbf24"><strong>${possLabel(d)}</strong><br>${d.type==='gain'?'Parece um dinheiro que entrou (estorno, reembolso, benefício...). Confirme se é seu antes de adicionar.':'Parece uma conta a pagar que ainda pode não ter sido paga. Adicione como gasto só quando pagar, ou ignore se já lançou.'} Ele não entra sozinho.</div>`:''}${d.type==='gain'&&!isPoss(d)?'<div class="notice" style="margin-top:12px"><strong>Dinheiro que entrou</strong><br>O app não sabe se isso é renda sua, um reembolso ou dinheiro de outra pessoa. Você decide: adicionar como ganho, editar antes ou ignorar. Se quiser, decida depois — ele fica guardado aqui.</div>':''}<p class="hint">Texto da notificação:</p><div class="notif-raw">${esc(d.text||'')}</div>`,
-    `${d.type==='gain'||isPoss(d)?'<button type="button" class="btn block" data-act="close" style="flex-basis:100%">Decidir depois</button>':''}<button type="button" class="btn" data-act="notifSkip" data-id="${esc(d.id)}">Ignorar</button><button type="button" class="btn" data-act="notifEdit" data-id="${esc(d.id)}">Editar</button><button type="button" class="btn primary" data-act="notifAdd" data-id="${esc(d.id)}">Adicionar</button>`);
+    `${d.type==='gain'||isPoss(d)?'<button type="button" class="btn block" data-act="close" style="flex-basis:100%">Decidir depois</button>':''}${isPoss(d)&&d.type==='loss'?`<button type="button" class="btn block" style="flex-basis:100%" data-act="notifRemind" data-id="${esc(d.id)}">Criar lembrete de pagamento</button>`:''}<button type="button" class="btn" data-act="notifSkip" data-id="${esc(d.id)}">Ignorar</button><button type="button" class="btn" data-act="notifEdit" data-id="${esc(d.id)}">Editar</button><button type="button" class="btn primary" data-act="notifAdd" data-id="${esc(d.id)}">Adicionar</button>`);
 }
 const afterChange=()=>{closeSheet('notif');pend=readPending();lastKey='';refresh(true)};
 Object.assign(acts,{
   notifOpen:el=>openNotif(el.dataset.id),
   notifSkip:el=>{dropIds([el.dataset.id]);afterChange()},
   notifAdd:async el=>{const d=find(el.dataset.id);if(d&&hot(d.id)&&!await ask({title:'Adicionar mesmo assim?',message:'Parece repetir um lançamento ou outra notificação. Adicionar cria um segundo registro.',ok:'Adicionar'}))return;if(d){addPending([d]);toast('Lançamento adicionado.')}afterChange()},
+  notifRemind:el=>{
+    const d=find(el.dataset.id);if(!d)return;
+    const t=today();let date=t;const m=/vence (\d{2})\/(\d{2})/.exec(d.desc||'');
+    if(m){const y=Number(t.slice(0,4));let c=`${y}-${m[2]}-${m[1]}`;if(c<t)c=`${y+1}-${m[2]}-${m[1]}`;if(dateOK(c))date=c}
+    else if(/vence amanh/.test(d.desc||'')){const x=new Date();x.setDate(x.getDate()+1);date=localDate(x)}
+    const name=String(d.desc||'').replace(/\s*·\s*vence.*$/,'').trim()||d.app;
+    closeSheet('notif');
+    GastosLembretes.editor({name,amount:d.amount,date,kind:/boleto/i.test(name)?'boleto':'conta'});
+  },
   notifEdit:el=>{
     const d=find(el.dataset.id);if(!d)return;
     closeSheet('notif');const e=toEntry(d);delete e.id;delete e.created;

@@ -100,6 +100,37 @@ public final class Bridge {
             return out.toString();
         }
 
+        /** true se o Android deixa o app mostrar avisos. */
+        @JavascriptInterface
+        public boolean remindersAllowed() {
+            try {
+                android.app.NotificationManager nm = (android.app.NotificationManager) a.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+                return nm != null && nm.areNotificationsEnabled();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        /** Android 13+: pede a permissão de avisos. Antes disso, abre as configurações do app. */
+        @JavascriptInterface
+        public void requestReminders() {
+            a.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 21);
+                        } else {
+                            Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, a.getPackageName());
+                            a.startActivity(i);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public boolean anyBills() {
             return Store.anyBills(a);
@@ -157,6 +188,7 @@ public final class Bridge {
                     a.reply(request, new JSONObject().put("ok", true).put("message",
                             "Os avisos de contas recorrentes aparecem dentro do aplicativo, na tela Início."));
                 } else if ("schedule".equals(method)) {
+                    Lembretes.schedule(a, args.optJSONArray(0) == null ? new JSONArray() : args.optJSONArray(0), args.optInt(1, 9));
                     a.reply(request, new JSONObject().put("ok", true));
                 } else {
                     a.reply(request, new JSONObject().put("ok", false).put("message", "Função não disponível neste aplicativo."));
