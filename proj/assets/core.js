@@ -32,7 +32,7 @@ catch(e){document.body.innerHTML='<main><h1>Não foi possível abrir seus dados<
 
 function normalized(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
 function ensureExtras(){
-  data.budgets??={};data.recurring??=[];data.trash??=[];data.settings??={locationEnabled:false};data.settings.backupInterval??='change';
+  data.budgets??={};data.accounts??=[];data.recurring??=[];data.trash??=[];data.settings??={locationEnabled:false};data.settings.backupInterval??='change';
   if(data.featuresVersion!==7){
     for(const [id,name] of [['fuel','Combustível'],['food','Alimentação'],['leisure','Lazer'],['rent','Aluguel'],['internet','Internet'],['subscriptions','Assinaturas'],['workfees','Taxas de aplicativo']])
       if(!data.categories.some(c=>c.id===id||normalized(c.name)===normalized(name)))data.categories.push({id,name,type:'loss',items:[]});
@@ -48,6 +48,7 @@ function entryOK(e,d){
   if(e.description&&typeof e.description!=='string')return false;
   if(e.item&&typeof e.item!=='string')return false;
   if(e.place!==undefined&&typeof e.place!=='string')return false;
+  if(e.account!==undefined&&typeof e.account!=='string')return false;
   if(e.payment!==undefined&&!payMethods.includes(e.payment))return false;
   if(e.workSource!==undefined&&!workSources.includes(e.workSource))return false;
   if(e.workCost!==undefined&&typeof e.workCost!=='boolean')return false;
@@ -59,6 +60,7 @@ function valid(d){
   if(!d.categories.every(c=>c&&typeof c.id==='string'&&ID_RE.test(c.id)&&typeof c.name==='string'&&['gain','loss'].includes(c.type)&&Array.isArray(c.items)&&c.items.every(i=>typeof i==='string')))return false;
   if(new Set(d.categories.map(c=>c.id)).size!==d.categories.length)return false;
   if(!d.entries.every(e=>entryOK(e,d))||new Set(d.entries.map(e=>e.id)).size!==d.entries.length)return false;
+  if(d.accounts!==undefined&&(!Array.isArray(d.accounts)||!d.accounts.every(a=>a&&typeof a.id==='string'&&ID_RE.test(a.id)&&typeof a.name==='string'&&a.name.length<=60&&Number.isSafeInteger(a.opening))||new Set(d.accounts.map(a=>a.id)).size!==d.accounts.length))return false;
   if(d.settings&&typeof d.settings!=='object')return false;
   if(d.settings?.backupInterval!==undefined&&!['change','hour','day'].includes(d.settings.backupInterval))return false;
   if(d.budgets!==undefined&&(!d.budgets||Array.isArray(d.budgets)||typeof d.budgets!=='object'||!Object.entries(d.budgets).every(([k,v])=>d.categories.some(c=>c.id===k&&c.type==='loss')&&Number.isSafeInteger(v)&&v>0)))return false;
@@ -166,11 +168,15 @@ function sanitizeBackup(raw){
     if(!imp){imp={id:key,name:'Categoria importada',type,items:[],archived:true};cats.push(imp);rep.fixed++}
     return key;
   };
+  const accounts=[];
+  for(const a of Array.isArray(raw.accounts)?raw.accounts:[]){if(!a||typeof a.name!=='string'||!a.name.trim())continue;const id=okId(a.id)&&!accounts.some(x=>x.id===a.id)?a.id:uid();accounts.push({id,name:a.name.trim().slice(0,60),opening:Number.isSafeInteger(a.opening)?a.opening:0})}
+  const accIds=new Set(accounts.map(a=>a.id));
   const cleanEntry=e=>{
     const amount=Math.round(Number(e?.amount));
     if(!e||!['gain','loss'].includes(e.type)||!Number.isSafeInteger(amount)||amount<=0||!dateOK(e.date))return null;
     const r={id:'',type:e.type,amount,date:e.date,category:catFor(e.category,e.type),created:Number.isFinite(e.created)?e.created:Date.now()};
     for(const [k,n] of [['description',250],['item',80],['place',120],['recurringId',100],['recurringDue',10]]){const v=str(e[k],n);if(v)r[k]=v}
+    if(typeof e.account==='string'&&accIds.has(e.account))r.account=e.account;
     if(payMethods.includes(e.payment))r.payment=e.payment;
     if(workSources.includes(e.workSource))r.workSource=e.workSource;
     if(typeof e.workCost==='boolean')r.workCost=e.workCost;
@@ -194,8 +200,8 @@ function sanitizeBackup(raw){
     const rec={id:okId(r.id)&&!recurring.some(x=>x.id===r.id)?r.id:uid(),name:r.name.slice(0,120),amount,category:id,nextDue:r.nextDue,frequency:['monthly','weekly','yearly'].includes(r.frequency)?r.frequency:'monthly',anchor:Number.isInteger(r.anchor)&&r.anchor>=1&&r.anchor<=31?r.anchor:Number(r.nextDue.slice(8)),lead:Number.isInteger(r.lead)&&r.lead>=0&&r.lead<=30?r.lead:1,payment:payMethods.includes(r.payment)?r.payment:'Não informado',active:r.active!==false};
     recurring.push(rec);
   }
-  const out={version:1,opening:Number.isSafeInteger(raw.opening)?raw.opening:0,categories:cats,entries,budgets,recurring,trash,
-    settings:{locationEnabled:false,autoAdd:raw.settings?.autoAdd===true,dupLevel:['alta','media','baixa'].includes(raw.settings?.dupLevel)?raw.settings.dupLevel:'media',dupIgnore:Array.isArray(raw.settings?.dupIgnore)?raw.settings.dupIgnore.filter(x=>typeof x==='string'&&x.length<80).slice(-2000):[],backupInterval:['change','hour','day'].includes(raw.settings?.backupInterval)?raw.settings.backupInterval:'change'}};
+  const out={version:1,opening:Number.isSafeInteger(raw.opening)?raw.opening:0,categories:cats,entries,budgets,recurring,trash,accounts,
+    settings:{locationEnabled:false,learn:(()=>{const o={};if(raw.settings?.learn&&typeof raw.settings.learn==='object'&&!Array.isArray(raw.settings.learn))for(const [k,v] of Object.entries(raw.settings.learn).slice(0,400)){const id=idMap.get(v?.cat);if(k.length<=60&&id&&Number.isInteger(v.n))o[k]={cat:id,n:Math.max(1,Math.min(999,v.n))}}return o})(),autoAdd:raw.settings?.autoAdd===true,dupLevel:['alta','media','baixa'].includes(raw.settings?.dupLevel)?raw.settings.dupLevel:'media',dupIgnore:Array.isArray(raw.settings?.dupIgnore)?raw.settings.dupIgnore.filter(x=>typeof x==='string'&&x.length<80).slice(-2000):[],backupInterval:['change','hour','day'].includes(raw.settings?.backupInterval)?raw.settings.backupInterval:'change'}};
   if(!valid(out)||(!entries.length&&!cats.length))return null;
   return{data:out,report:rep,counts:{entries:entries.length,categories:cats.length,recurring:recurring.length,trash:trash.length}};
 }

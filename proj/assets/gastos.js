@@ -47,6 +47,8 @@ const RULES=[
 ];
 function guessCategory(d){
   const t=normalized(d.desc||'');
+  const learned=window.GastosLearn&&GastosLearn.guess(d.type,d.desc);
+  if(learned)return learned;
   if(d.type==='gain'){
     if(/salario|folha de pagamento/.test(t)&&data.categories.some(c=>c.id==='clt'))return {category:'clt',item:'Salário mensal'};
     return {category:'other-gain',item:''};
@@ -56,8 +58,8 @@ function guessCategory(d){
 }
 function localDay(ts){const d=new Date(ts||Date.now());return localDate(isNaN(d)?new Date():d)}
 function toEntry(d){
-  const g=guessCategory(d);
-  return {id:uid(),type:d.type,category:g.category,item:g.item,amount:d.amount,date:localDay(d.ts),
+  const g=guessCategory(d),acc=window.GastosContas?GastosContas.match(d.app):'';
+  return {...(acc?{account:acc}:{}),id:uid(),type:d.type,category:g.category,item:g.item,amount:d.amount,date:localDay(d.ts),
     description:String(d.desc||'').slice(0,200),payment:payMethods.includes(d.payment)?d.payment:'Não informado',created:Date.now()};
 }
 function entryValid(e){return Number.isSafeInteger(e.amount)&&e.amount>0&&dateOK(e.date)&&data.categories.some(c=>c.id===e.category&&c.type===e.type)}
@@ -75,9 +77,9 @@ const HC=['','#facc15','#fb923c','#f87171','#ef4444'];
 const thermo=h=>`<span class="thermo" title="${esc(GastosDupHeat[h])}" role="img" aria-label="Chance de repetido: ${h} de 4">${[1,2,3,4].map(i=>`<i style="${i<=h?'background:'+HC[h]+';box-shadow:0 0 6px '+HC[h]:''}"></i>`).join('')}</span>`;
 const GastosDupHeat=DupCore.HEAT;
 function addPending(list){
-  let added=0;const done=[];
-  for(const d of list){const e=toEntry(d);if(entryValid(e)){data.entries.push(e);added++;done.push(d.id)}}
-  if(added){save()}
+  let added=0;const done=[],made=[];
+  for(const d of list){const e=toEntry(d);if(entryValid(e)){data.entries.push(e);made.push(e);added++;done.push(d.id)}}
+  if(added){save();if(window.GastosOrc)GastosOrc.check(made)}
   dropIds(done);return added;
 }
 function refresh(force){
@@ -122,6 +124,8 @@ PAGES['Ajustes']=()=>{
       m('repeat','Contas recorrentes',due?`${due} vencida(s) ou vencendo`:`${data.recurring.length} cadastrada(s)`,'recurring')+
       m('wallet','Saldo inicial',money(data.opening),'opening')+
       m('copy','Procurar duplicados',(()=>{const c=GastosDup.counts();return c.tudo||c.tr?`${c.tudo} repetido(s) · ${c.tr} entrada×saída`:'Nenhum encontrado'})(),'dupOpen')+
+      m('wallet','Contas e carteiras',window.GastosContas&&GastosContas.count()?`${GastosContas.count()} conta(s)`:'Nubank, dinheiro, Itaú…','accounts')+
+      m('tag','Categorias aprendidas',`${GastosLearn.count()} nome(s)`,'learnedOpen')+
       m('trash','Lixeira',`${data.trash.length} lançamento(s)`,'trash'),'',true,'purple')+
     card('sliders','Aparência',
       row({icon:isDark()?'moon':'sun',title:'Modo escuro',sub:'Fundo preto com janelas flutuantes',end:`<label class="switch"><input type="checkbox" data-change="theme" aria-label="Modo escuro"${isDark()?' checked':''}><span></span></label>`}),'',true,'blue')+
@@ -207,5 +211,6 @@ Object.assign(acts,{notifAccess:()=>N&&N.openAccessSettings(),notifInfo:()=>N&&N
 changeHandlers.notifApp=el=>{if(N)N.setApp(el.dataset.pkg,el.checked)};
 changeHandlers.autoAdd=el=>{data.settings.autoAdd=el.checked;save();if(el.checked)refresh(true)};
 
+window.GastosCore={toEntry,guessCategory};
 render();refresh(true);
 })();
