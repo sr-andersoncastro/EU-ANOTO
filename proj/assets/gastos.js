@@ -105,7 +105,7 @@ function inboxCard(){
   if(!N)return '';
   if(pend.length){
     const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(isPoss(d)?`<br><strong style="color:#fbbf24">${possLabel(d)}</strong>`:'')+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
-    return card('bell',`Detectados nas notificações (${pend.length})`,rows,`<button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
+    return card('bell',`Conferência de lançamentos automáticos (${pend.length})`,rows,`<button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
   }
   if(!listenerOn())return card('bell','Lançar sozinho pelas notificações',
     `<p class="text">Ative a leitura das notificações do seu banco e os gastos aparecem aqui prontos para confirmar.</p><div class="stack"><button type="button" class="btn primary block" data-act="notifSettings">Ativar leitura</button></div>`,'',false,'purple');

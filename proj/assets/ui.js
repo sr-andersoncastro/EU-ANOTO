@@ -167,7 +167,7 @@ function subtitle(){
 }
 const TITLES={'Início':'Painel','Extrato':'Extrato','Relatórios':'Relatórios','Ajustes':'Ajustes'};
 function render(){
-  const showCta=page==='Início'||page==='Extrato',showPeriod=page!=='Ajustes';
+  const showCta=page==='Extrato',showPeriod=page!=='Ajustes';
   $('#main').innerHTML=`<div class="page-head"><h1>${TITLES[page]}</h1><p>${esc(subtitle())}</p></div>${showCta?`<div class="stack">${cta()}</div>`:''}${showPeriod?periodBar():''}${PAGES[page]()}`;
   $('#nav').innerHTML=NAV.map(([p,i])=>`<button type="button" data-act="goto" data-v="${p}"${p===page?' aria-current="page"':''}>${ic(i)}<span>${p}</span></button>`).join('');
 }

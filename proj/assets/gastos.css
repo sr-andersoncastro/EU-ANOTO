@@ -433,3 +433,6 @@ html[data-theme="light"] .mk-panel{background:rgba(255,255,255,.6)}
 .mk-c strong{white-space:nowrap;max-width:none;font-size:9px}
 .mk-c small{font-size:8.5px}
 .mk .card-head h2{font-size:15px}
+
+.mk-ins .card-body{padding:2px 10px 12px}.mk-ins .hint{margin:0 0 8px;font-size:13px}.mk-ins .btn{min-height:46px;font-size:15px}
+.mk-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 12px}.mk-add .btn{font-size:13px;padding:8px 6px;gap:6px}

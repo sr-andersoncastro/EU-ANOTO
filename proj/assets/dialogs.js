@@ -185,15 +185,17 @@ acts.budgets=()=>budgetsDialog();
 function recurringDialog(){
   const list=data.recurring.slice().sort((a,b)=>a.nextDue.localeCompare(b.nextDue));
   sheet('recurring','Contas recorrentes',`<p class="text" style="margin-top:12px">Um lançamento só é criado quando você confirma o pagamento. Contas vencidas continuam na lista.</p>
-    <div class="card" style="margin-top:12px">${list.map(r=>row({icon:'repeat',title:esc(r.name),sub:`${money(r.amount)} · ${br(r.nextDue)} · ${r.active?'Ativa':'Pausada'}`,act:'editRecurring',id:r.id,end:`<button type="button" class="btn sm primary" data-act="payRecurring" data-id="${esc(r.id)}">Pagar</button>`})).join('')||empty('Nenhuma conta cadastrada.')}</div>`,
+    <div class="card" style="margin-top:12px">${list.map(r=>row({icon:'repeat',title:esc(r.name),sub:`${r.type==='gain'?'Ganho · ':''}${money(r.amount)} · ${br(r.nextDue)} · ${r.active?'Ativa':'Pausada'}`,act:'editRecurring',id:r.id,end:`<button type="button" class="btn sm primary" data-act="payRecurring" data-id="${esc(r.id)}">${r.type==='gain'?'Recebi':'Pagar'}</button>`})).join('')||empty('Nenhuma conta cadastrada.')}</div>`,
     `<button type="button" class="btn" data-act="reminders">${ic('bell')}Lembretes</button><button type="button" class="btn primary" data-act="editRecurring">Nova conta</button>`);
 }
-function recurringEditor(key){
-  const r=data.recurring.find(r=>r.id===key)||{name:'',amount:0,nextDue:today(),frequency:'monthly',lead:1,payment:'Não informado',category:'',active:true};
-  sheet('recurring-edit',key?'Editar conta':'Nova conta',`<form id="recurring-form" novalidate>
+function recurringEditor(key,newType){
+  const r=data.recurring.find(r=>r.id===key)||{name:'',amount:0,nextDue:today(),frequency:'monthly',lead:1,payment:'Não informado',category:'',active:true,type:newType==='gain'?'gain':'loss'};
+  const rt=r.type==='gain'?'gain':'loss';
+  sheet('recurring-edit',key?'Editar recorrente':(rt==='gain'?'Novo ganho recorrente':'Novo gasto recorrente'),`<form id="recurring-form" novalidate>
+    <div class="field"><label for="r-type">Tipo</label><select id="r-type"><option value="loss"${rt==='loss'?' selected':''}>Gasto</option><option value="gain"${rt==='gain'?' selected':''}>Ganho</option></select></div>
     <div class="field"><label for="r-name">Nome</label><input id="r-name" maxlength="120" value="${esc(r.name)}" placeholder="Ex.: Internet"></div>
     <div class="field"><label for="r-amount">Valor (R$)</label><input id="r-amount" inputmode="decimal" value="${asInput(r.amount)}"></div>
-    <div class="field"><label for="r-category">Categoria</label><select id="r-category"><option value="">Selecione</option>${data.categories.filter(c=>c.type==='loss'&&(!c.archived||c.id===r.category)).map(c=>`<option value="${esc(c.id)}"${r.category===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="r-category">Categoria</label><select id="r-category"><option value="">Selecione</option>${data.categories.filter(c=>c.type===rt&&(!c.archived||c.id===r.category)).map(c=>`<option value="${esc(c.id)}"${r.category===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
     <div class="field"><label for="r-date">Próximo vencimento</label><input id="r-date" type="date" value="${esc(r.nextDue)}"></div>
     <div class="field"><label for="r-frequency">Frequência</label><select id="r-frequency">${[['monthly','Mensal'],['weekly','Semanal'],['yearly','Anual']].map(([v,l])=>`<option value="${v}"${r.frequency===v?' selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label for="r-lead">Avisar quantos dias antes?</label><input id="r-lead" type="number" min="0" max="30" value="${r.lead}"></div>
@@ -201,24 +203,26 @@ function recurringEditor(key){
     <p class="error" id="recurring-error" role="alert"></p></form>
     ${key?`<div class="stack"><button type="button" class="btn block" data-act="toggleRecurring" data-id="${esc(key)}">${r.active?'Pausar conta':'Ativar conta'}</button><button type="button" class="btn danger block" data-act="deleteRecurring" data-id="${esc(key)}">${ic('trash')}Remover conta</button></div>`:''}`,
     `<button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" form="recurring-form" class="btn primary">Salvar conta</button>`);
+  $('#r-type').onchange=e=>{const t=e.target.value;$('#r-category').innerHTML='<option value="">Selecione</option>'+data.categories.filter(c=>c.type===t&&!c.archived).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')};
   $('#recurring-form').onsubmit=e=>{
     e.preventDefault();const v=k=>$('#r-'+k).value,amount=parseAmount(v('amount')),lead=Number(v('lead'));
     if(!Number.isSafeInteger(amount)||amount<=0||!dateOK(v('date'))||!Number.isInteger(lead)||lead<0||lead>30||!v('name').trim()||!v('category')){$('#recurring-error').textContent='Confira nome, valor, categoria, data e dias de aviso.';return}
     const date=v('date'),rec={...r,id:key||uid(),name:v('name').trim(),amount,category:v('category'),nextDue:date,anchor:date===r.nextDue&&r.anchor?r.anchor:Number(date.slice(8)),frequency:v('frequency'),lead,payment:v('payment')};
+    if(v('type')==='gain')rec.type='gain';else delete rec.type;
     data.recurring=data.recurring.filter(x=>x.id!==key);data.recurring.push(rec);save();closeSheet('recurring-edit');recurringDialog();render();
   };
 }
 Object.assign(acts,{
   recurring:()=>recurringDialog(),
-  editRecurring:el=>recurringEditor(el.dataset?.id),
+  editRecurring:el=>recurringEditor(el.dataset?.id,el.dataset?.type),
   toggleRecurring:el=>{const r=data.recurring.find(x=>x.id===el.dataset.id);if(r){r.active=!r.active;save();closeSheet('recurring-edit');recurringDialog();render()}},
   deleteRecurring:async el=>{if(await ask({title:'Remover conta recorrente?',message:'Os pagamentos já registrados serão mantidos.',ok:'Remover'})){data.recurring=data.recurring.filter(r=>r.id!==el.dataset.id);save();closeSheet('recurring-edit');recurringDialog();render()}},
   payRecurring:async el=>{
     const key=el.dataset.id,r=data.recurring.find(x=>x.id===key);if(!r)return;const due=r.nextDue;
     if(data.entries.some(e=>e.recurringId===key&&e.recurringDue===due)){await notice('Pagamento já registrado','Esta conta já foi paga neste vencimento.');return}
-    if(!await ask({title:'Confirmar pagamento?',message:`${r.name}: ${money(r.amount)}. Será registrado hoje. Vencimento: ${br(due)}.`,ok:'Paguei esta conta'}))return;
+    if(!await ask({title:'Confirmar pagamento?',message:`${r.name}: ${money(r.amount)}. Será registrado hoje como ${r.type==='gain'?'ganho':'gasto'}. Vencimento: ${br(due)}.`,ok:r.type==='gain'?'Recebi':'Paguei esta conta'}))return;
     const cur=data.recurring.find(x=>x.id===key);if(!cur||cur.nextDue!==due)return;
-    data.entries.push({id:uid(),type:'loss',amount:r.amount,category:r.category,date:today(),description:r.name,item:'',created:Date.now(),payment:r.payment,recurringId:key,recurringDue:due});
+    data.entries.push({id:uid(),type:r.type==='gain'?'gain':'loss',amount:r.amount,category:r.category,date:today(),description:r.name,item:'',created:Date.now(),payment:r.payment,recurringId:key,recurringDue:due});
     r.nextDue=nextDueDate(r);save();render();recurringDialog();
   },
   reminders:async()=>{try{const r=await plusCall('notifications');await notice('Lembretes',r.message)}catch(e){await notice('Lembretes',e.message)}}

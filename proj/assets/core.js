@@ -68,7 +68,7 @@ function valid(d){
   if(d.budgets!==undefined&&(!d.budgets||Array.isArray(d.budgets)||typeof d.budgets!=='object'||!Object.entries(d.budgets).every(([k,v])=>d.categories.some(c=>c.id===k&&c.type==='loss')&&Number.isSafeInteger(v)&&v>0)))return false;
   if(d.recurring!==undefined){
     if(!Array.isArray(d.recurring)||new Set(d.recurring.map(r=>r&&r.id)).size!==d.recurring.length)return false;
-    if(!d.recurring.every(r=>r&&ID_RE.test(r.id)&&typeof r.name==='string'&&r.name.length<=120&&Number.isSafeInteger(r.amount)&&r.amount>0&&dateOK(r.nextDue)&&['monthly','weekly','yearly'].includes(r.frequency)&&Number.isInteger(r.anchor)&&r.anchor>=1&&r.anchor<=31&&Number.isInteger(r.lead)&&r.lead>=0&&r.lead<=30&&d.categories.some(c=>c.id===r.category&&c.type==='loss')&&payMethods.includes(r.payment)&&typeof r.active==='boolean'))return false;
+    if(!d.recurring.every(r=>r&&ID_RE.test(r.id)&&typeof r.name==='string'&&r.name.length<=120&&Number.isSafeInteger(r.amount)&&r.amount>0&&dateOK(r.nextDue)&&['monthly','weekly','yearly'].includes(r.frequency)&&Number.isInteger(r.anchor)&&r.anchor>=1&&r.anchor<=31&&Number.isInteger(r.lead)&&r.lead>=0&&r.lead<=30&&(r.type===undefined||r.type==='loss'||r.type==='gain')&&d.categories.some(c=>c.id===r.category&&c.type===(r.type||'loss'))&&payMethods.includes(r.payment)&&typeof r.active==='boolean'))return false;
   }
   if(d.trash!==undefined&&(!Array.isArray(d.trash)||!d.trash.every(t=>t&&dateOK(t.deletedDate)&&entryOK(t.entry,d))))return false;
   return true;
@@ -204,9 +204,10 @@ function sanitizeBackup(raw){
   if(raw.budgets&&typeof raw.budgets==='object'&&!Array.isArray(raw.budgets))for(const [k,v] of Object.entries(raw.budgets)){const id=idMap.get(k);if(id&&cats.some(c=>c.id===id&&c.type==='loss')&&Number.isSafeInteger(v)&&v>0)budgets[id]=v;else rep.dropped++}
   const recurring=[];
   for(const r of Array.isArray(raw.recurring)?raw.recurring:[]){
-    const id=idMap.get(r?.category),amount=Math.round(Number(r?.amount));
-    if(!r||typeof r.name!=='string'||!id||!cats.some(c=>c.id===id&&c.type==='loss')||!Number.isSafeInteger(amount)||amount<=0||!dateOK(r.nextDue)){rep.dropped++;continue}
+    const id=idMap.get(r?.category),amount=Math.round(Number(r?.amount)),rtype=r&&r.type==='gain'?'gain':'loss';
+    if(!r||typeof r.name!=='string'||!id||!cats.some(c=>c.id===id&&c.type===rtype)||!Number.isSafeInteger(amount)||amount<=0||!dateOK(r.nextDue)){rep.dropped++;continue}
     const rec={id:okId(r.id)&&!recurring.some(x=>x.id===r.id)?r.id:uid(),name:r.name.slice(0,120),amount,category:id,nextDue:r.nextDue,frequency:['monthly','weekly','yearly'].includes(r.frequency)?r.frequency:'monthly',anchor:Number.isInteger(r.anchor)&&r.anchor>=1&&r.anchor<=31?r.anchor:Number(r.nextDue.slice(8)),lead:Number.isInteger(r.lead)&&r.lead>=0&&r.lead<=30?r.lead:1,payment:payMethods.includes(r.payment)?r.payment:'Não informado',active:r.active!==false};
+    if(rtype==='gain')rec.type='gain';
     recurring.push(rec);
   }
   const out={version:1,opening:Number.isSafeInteger(raw.opening)?raw.opening:0,categories:cats,entries,budgets,recurring,trash,accounts,bills,

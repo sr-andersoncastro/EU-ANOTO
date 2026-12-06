@@ -141,12 +141,22 @@ const exportBtns=()=>`<div class="mk-exp"><button type="button" class="orange" d
 const blocks=es=>controle(es)+comparacao()+rings(es)+evolucao(es)+fontes(es);
 
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
+function autoCard(C){
+  const ib=C.inboxCard?C.inboxCard():'';
+  if(ib)return ib;
+  return card('bell','Conferência de lançamentos automáticos','<p class="text">Nada para conferir agora. Os gastos e ganhos lidos das notificações do banco aparecem aqui para você confirmar.</p>','',false,'purple');
+}
+const insert=()=>`<div class="mk-two mk-ins"><section class="card t-orange"><div class="card-head"><h2>${ic('down')}Inserir gastos</h2></div><div class="card-body"><p class="hint">Dinheiro que saiu</p><button type="button" class="btn primary block" data-act="newLoss">${ic('plus')}Novo gasto</button></div></section><section class="card t-green"><div class="card-head"><h2>${ic('up')}Inserir ganhos</h2></div><div class="card-body"><p class="hint">Dinheiro que entrou</p><button type="button" class="btn primary block" data-act="newGain">${ic('plus')}Novo ganho</button></div></section></div>`;
+Object.assign(acts,{
+  newLoss:()=>{entryDialog();draft.type='loss';draft.category='';draft.item='';entryForm()},
+  newGain:()=>{entryDialog();draft.type='gain';draft.category='';draft.item='';entryForm()}
+});
 PAGES['Início']=()=>{
   const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today()));
   const n=ty=>es.filter(x=>x.type===ty).length;
   const k=`<div class="mk-kpis">${kp('green','up','Ganhos',money(t.gain),n('gain')+' no período')}${kp('orange','down','Gastos',money(t.loss),n('loss')+' no período')}${kp('blue','wallet','Saldo do período',sgn(t.net),t.net>=0?'Positivo':'Negativo')}${kp('purple','dollar','Disponível hoje',sgn(data.opening+all.net),'Com saldo inicial')}</div>`;
   const recents=es.slice().sort(byRecent).slice(0,5);
-  return `<div class="mk">${C.inboxCard?C.inboxCard():''}${C.dupCard?C.dupCard():''}${GastosLembretes.assistCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${card('list','Últimos lançamentos',entryList(recents),`<button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos${ic('chevron')}</button>`,true,'blue')}</div>`;
+  return `<div class="mk">${insert()}${GastosLembretes.recurringCard()}${autoCard(C)}${C.dupCard?C.dupCard():''}${GastosLembretes.billsCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${card('list','Últimos lançamentos',entryList(recents),`<button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos${ic('chevron')}</button>`,true,'blue')}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */

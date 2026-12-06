@@ -10,8 +10,8 @@ sdkInfo:
 packageInfo:
   forcedPackageId: '127'
 versionInfo:
-  versionCode: '28'
-  versionName: 1.18.3
+  versionCode: '29'
+  versionName: 1.19.0
 resourcesAre: false
 sharedLibrary: false
 sparseResources: false

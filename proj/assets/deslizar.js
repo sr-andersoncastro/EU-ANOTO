@@ -13,7 +13,7 @@ const main=()=>document.getElementById('main');
 function htmlFor(p){
   const keep=page;page=p;
   try{
-    const showCta=p==='Início'||p==='Extrato',showPeriod=p!=='Ajustes';
+    const showCta=p==='Extrato',showPeriod=p!=='Ajustes';
     return `<div class="page-head"><h1>${TITLES[p]}</h1><p>${esc(subtitle())}</p></div>${showCta?`<div class="stack">${cta()}</div>`:''}${showPeriod?periodBar():''}${PAGES[p]()}`;
   }finally{page=keep}
 }

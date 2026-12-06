@@ -10,7 +10,7 @@ const allowed=()=>{try{return !!(N&&N.remindersAllowed&&N.remindersAllowed())}ca
 /* Tudo o que ainda precisa ser pago (contas recorrentes ativas + contas avulsas). */
 function open_(){
   const out=[];
-  for(const r of data.recurring)if(r.active)out.push({id:'r:'+r.id,src:'rec',ref:r.id,title:r.name,amount:r.amount,date:r.nextDue,kind:'conta'});
+  for(const r of data.recurring)if(r.active&&r.type!=='gain')out.push({id:'r:'+r.id,src:'rec',ref:r.id,title:r.name,amount:r.amount,date:r.nextDue,kind:'conta'});
   for(const b of B())out.push({id:'b:'+b.id,src:'bill',ref:b.id,title:b.name,amount:b.amount,date:b.date,kind:b.kind,repeat:b.repeat});
   return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -87,15 +87,26 @@ function assistCard(){
     return row({icon:'bell',title:esc(x.title),sub:`<strong style="color:${col}">${whenTxt(x.n).replace(/^./,c=>c.toUpperCase())}</strong>${x.amount?' · '+money(x.amount):''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`})}).join('');
   return card('bell','Assistente de pagamentos',rows,`<button type="button" class="link" data-act="bills">Ver todos${ic('chevron')}</button>`,true,'red');
 }
-/* Painel: todos os gastos recorrentes, sempre visíveis na primeira página. */
+/* Quadro de conferência de boletos, faturas e contas (sempre visível). */
+function billsCard(){
+  const list=open_().map(x=>({...x,n:dayDiff(x.date)}));
+  const btn=`<button type="button" class="link" data-act="billNew">Novo${ic('plus')}</button>`;
+  if(!list.length)return card('bell','Conferência de boletos e contas','<p class="text">Nenhum boleto ou conta cadastrado. Cadastre para o assistente avisar 2 dias antes, 1 dia antes e no dia.</p><div class="stack"><button type="button" class="btn primary block" data-act="billNew">Cadastrar boleto ou conta</button></div>','',false,'red');
+  const rows=list.slice(0,8).map(x=>{const col=x.n<0?'#ef4444':x.n<=2?'#f59e0b':'inherit';
+    return row({icon:x.kind==='cartao'?'wallet':'bell',title:esc(x.title),sub:`<span style="color:${col}">${esc(br(x.date))} · ${whenTxt(x.n)}</span>${x.amount?' · '+money(x.amount):''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`})}).join('');
+  return card('bell','Conferência de boletos e contas',rows,`<button type="button" class="link" data-act="bills">Ver todos${ic('chevron')}</button>`,true,'red');
+}
+/* Ganhos e gastos recorrentes (aluguel, assinaturas, salário...). */
 function recurringCard(){
   const list=data.recurring.filter(r=>r.active).slice().sort((x,y)=>x.nextDue.localeCompare(y.nextDue));
-  if(!list.length)return card('repeat','Gastos recorrentes','<p class="text">Cadastre suas contas fixas (aluguel, internet, assinaturas) e o app avisa antes de vencer.</p><div class="stack"><button type="button" class="btn primary block" data-act="editRecurring">Cadastrar conta recorrente</button></div>','',false,'purple');
-  const perMonth=list.reduce((a,r)=>a+(r.frequency==='monthly'?r.amount:r.frequency==='weekly'?Math.round(r.amount*52/12):Math.round(r.amount/12)),0);
-  const rows=list.slice(0,8).map(r=>{const n=dayDiff(r.nextDue),col=n<0?'#ef4444':n<=2?'#f59e0b':'inherit';
-    return row({icon:'repeat',title:esc(r.name),sub:`<span style="color:${col}">${esc(br(r.nextDue))} · ${whenTxt(n)}</span>`,end:`<span>${money(r.amount)}</span>`,act:'editRecurring',id:r.id})}).join('');
-  return card('repeat','Gastos recorrentes',`<p class="hint" style="padding:10px 16px 0">Cerca de <strong>${money(perMonth)}</strong> por mês em ${list.length} conta${list.length===1?'':'s'}.</p>${rows}`,`<button type="button" class="link" data-act="recurring">Ver todas${ic('chevron')}</button>`,true,'purple');
+  const add=`<div class="stack mk-add"><button type="button" class="btn" data-act="editRecurring" data-type="loss">${ic('down')}Gasto recorrente</button><button type="button" class="btn" data-act="editRecurring" data-type="gain">${ic('up')}Ganho recorrente</button></div>`;
+  if(!list.length)return card('repeat','Ganhos e gastos recorrentes','<p class="text">Cadastre o que se repete todo mês: aluguel, internet, assinaturas, salário.</p>'+add,'',false,'purple');
+  const mo=r=>r.frequency==='monthly'?r.amount:r.frequency==='weekly'?Math.round(r.amount*52/12):Math.round(r.amount/12);
+  const g=list.filter(r=>r.type==='gain').reduce((a,r)=>a+mo(r),0),l=list.filter(r=>r.type!=='gain').reduce((a,r)=>a+mo(r),0);
+  const rows=list.slice(0,8).map(r=>{const n=dayDiff(r.nextDue),gain=r.type==='gain',col=n<0?'#ef4444':n<=2?'#f59e0b':'inherit';
+    return row({icon:gain?'up':'repeat',tone:gain?'gain':'',title:esc(r.name),sub:`<span style="color:${col}">${esc(br(r.nextDue))} · ${whenTxt(n).replace('vence','cai')}</span>`,end:`<span class="${gain?'gain':'loss'}">${gain?'+':'−'} ${money(r.amount)}</span>`,act:'editRecurring',id:r.id})}).join('');
+  return card('repeat','Ganhos e gastos recorrentes',`<p class="hint" style="padding:10px 16px 0">Por mês: <strong class="gain">+ ${money(g)}</strong> · <strong class="loss">− ${money(l)}</strong></p>${rows}${add}`,`<button type="button" class="link" data-act="recurring">Ver todos${ic('chevron')}</button>`,true,'purple');
 }
-window.GastosLembretes={items,hour,assistCard,editor,recurringCard,count:()=>open_().length};
+window.GastosLembretes={items,hour,assistCard,billsCard,editor,recurringCard,count:()=>open_().length};
 try{save()}catch(e){}
 })();
