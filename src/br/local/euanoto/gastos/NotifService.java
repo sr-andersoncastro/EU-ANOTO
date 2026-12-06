@@ -14,26 +14,50 @@ import java.security.MessageDigest;
  */
 public class NotifService extends NotificationListenerService {
 
+    static volatile NotifService instance;
+
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        if (process(sbn)) MainActivity.ping();
+    }
+
+    @Override
+    public void onListenerConnected() {
+        instance = this;
+        scan();
+    }
+
+    /** Revisa o que ainda está na bandeja do Android e não foi visto antes. Devolve quantas são novas. */
+    int scan() {
+        int n = 0;
+        try {
+            StatusBarNotification[] list = getActiveNotifications();
+            if (list != null) for (StatusBarNotification x : list) if (process(x)) n++;
+        } catch (Throwable ignored) {
+        }
+        if (n > 0) MainActivity.ping();
+        return n;
+    }
+
+    private boolean process(StatusBarNotification sbn) {
         try {
             String pkg = sbn.getPackageName();
             String app = Apps.nameOf(pkg);
             boolean known = app != null;
-            if (known && !Store.appEnabled(this, pkg)) return;
+            if (known && !Store.appEnabled(this, pkg)) return false;
             // Apps fora da lista só são olhados se a pessoa ligou "procurar contas em qualquer app".
-            if (!known && (!Store.anyBills(this) || pkg.equals(getPackageName()))) return;
+            if (!known && (!Store.anyBills(this) || pkg.equals(getPackageName()))) return false;
             Notification n = sbn.getNotification();
-            if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+            if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return false;
             Bundle x = n.extras;
-            if (x == null) return;
+            if (x == null) return false;
             String title = str(x.getCharSequence(Notification.EXTRA_TITLE));
             String text = str(x.getCharSequence(Notification.EXTRA_BIG_TEXT));
             if (text.isEmpty()) text = str(x.getCharSequence(Notification.EXTRA_TEXT));
             Detected d = known ? NotifParser.parseAny(title, text, sbn.getPostTime()) : NotifParser.parsePossible(title, text, sbn.getPostTime());
-            if (d == null) return;
+            if (d == null) return false;
             if (!known) {
-                if (!"loss".equals(d.type)) return;   // fora da lista, só contas a pagar
+                if (!"loss".equals(d.type)) return false;   // fora da lista, só contas a pagar
                 try {
                     app = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString();
                 } catch (Throwable e) {
@@ -43,14 +67,16 @@ public class NotifService extends NotificationListenerService {
             d.pkg = pkg;
             d.app = app;
             d.id = sha1(pkg + "|" + title + "|" + text + "|" + (sbn.getPostTime() / 60000L));
-            if (Store.add(this, d)) MainActivity.ping();
+            return Store.add(this, d);
         } catch (Throwable ignored) {
             // Uma notificação estranha nunca pode derrubar o serviço.
+            return false;
         }
     }
 
     @Override
     public void onListenerDisconnected() {
+        if (instance == this) instance = null;
         // O Android às vezes solta o serviço (economia de bateria): pede para ligar de novo na hora.
         try {
             if (android.os.Build.VERSION.SDK_INT >= 24)

@@ -105,7 +105,7 @@ function inboxCard(){
   if(!N)return '';
   if(pend.length){
     const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(isPoss(d)?`<br><strong style="color:#fbbf24">${possLabel(d)}</strong>`:'')+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
-    return card('bell',`Conferência de lançamentos automáticos (${pend.length})`,rows,`<button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
+    return card('bell',`Conferência de lançamentos automáticos (${pend.length})`,rows,`<button type="button" class="link" data-act="notifScan">Revisar</button><button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
   }
   if(!listenerOn())return card('bell','Lançar sozinho pelas notificações',
     `<p class="text">Ative a leitura das notificações do seu banco e os gastos aparecem aqui prontos para confirmar.</p><div class="stack"><button type="button" class="btn primary block" data-act="notifSettings">Ativar leitura</button></div>`,'',false,'purple');
@@ -214,7 +214,7 @@ function drawNotifSettings(){
     <p class="text" style="margin-top:12px"><strong>${on?'Leitura ativada':'Leitura desativada'}</strong></p>
     <p class="text">Quando seu banco avisa uma compra, Pix ou pagamento, o app reconhece o valor e deixa pronto para você confirmar. ${on?'':'Para funcionar, o Android pede sua permissão:'}</p>
     ${steps}
-    ${on?`<div class="notice" style="margin-top:12px"><strong>Está demorando para reconhecer?</strong><br>O Android pode "dormir" o app para economizar bateria. Em <strong>Abrir informações do app → Bateria</strong>, escolha <strong>Sem restrições</strong>.</div><div class="stack" style="margin-top:8px"><button type="button" class="btn block" data-act="notifInfo">Abrir informações do app</button></div>`:''}
+    ${on?`<div class="stack" style="margin-top:12px"><button type="button" class="btn primary block" data-act="notifScan">Revisar notificações perdidas</button></div><div class="notice" style="margin-top:12px"><strong>Está demorando para reconhecer?</strong><br>O Android pode "dormir" o app para economizar bateria. Em <strong>Abrir informações do app → Bateria</strong>, escolha <strong>Sem restrições</strong>.</div><div class="stack" style="margin-top:8px"><button type="button" class="btn block" data-act="notifInfo">Abrir informações do app</button></div>`:''}
     <h3>Apps lidos</h3>
     <p class="hint">Só as notificações destes apps são lidas. As de qualquer outro app são descartadas na hora, sem ler nem guardar.</p>
     ${sorted.map(a=>`<label class="app-line"><input type="checkbox" data-change="notifApp" data-pkg="${esc(a.pkg)}"${a.enabled?' checked':''}><span>${esc(a.name)}<small>${a.installed?'Instalado':'Não instalado'}</small></span></label>`).join('')}
@@ -223,7 +223,8 @@ function drawNotifSettings(){
     <label class="app-line"><input type="checkbox" data-change="anyBills"${anyBills()?' checked':''}><span>Procurar contas a pagar em qualquer app<small>Luz, água, telefone, boletos. Olha só avisos de conta com vencimento e valor, de qualquer app; o resto é descartado. Eles aparecem como "Possível gasto" e nunca entram sozinhos.</small></span></label>
     <p class="hint">O app não tem acesso à internet: nada sai do seu aparelho. Só são guardados valor, nome do local, forma de pagamento e hora.</p>`);
 }
-Object.assign(acts,{notifAccess:()=>N&&N.openAccessSettings(),notifInfo:()=>N&&N.openAppInfo()});
+Object.assign(acts,{notifScan:()=>{let n=-1;try{n=N&&N.rescan?N.rescan():-1}catch(e){}
+  if(n<0)toast('Leitura desligada. Ative em Ajustes > Notificações.');else toast(n?`${n} notificação(ões) nova(s) encontrada(s).`:'Nenhuma notificação nova na bandeja.');refresh(true)},notifAccess:()=>N&&N.openAccessSettings(),notifInfo:()=>N&&N.openAppInfo()});
 changeHandlers.notifApp=el=>{if(N)N.setApp(el.dataset.pkg,el.checked)};
 const anyBills=()=>{try{return !!(N&&N.anyBills&&N.anyBills())}catch(e){return false}};
 changeHandlers.anyBills=el=>{if(N&&N.setAnyBills)N.setAnyBills(el.checked)};

@@ -144,7 +144,7 @@ PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</d
 function autoCard(C){
   const ib=C.inboxCard?C.inboxCard():'';
   if(ib)return ib;
-  return card('bell','Conferência de lançamentos automáticos','<p class="text">Nada para conferir agora. Os gastos e ganhos lidos das notificações do banco aparecem aqui para você confirmar.</p>','',false,'purple');
+  return card('bell','Conferência de lançamentos automáticos','<p class="text">Nada para conferir agora. Os gastos e ganhos lidos das notificações do banco aparecem aqui para você confirmar.</p><div class="stack"><button type="button" class="btn block" data-act="notifScan">Revisar notificações perdidas</button></div>','',false,'purple');
 }
 const insert=()=>`<div class="mk-two mk-ins"><section class="card t-orange"><div class="card-head"><h2>${ic('down')}Inserir gastos</h2></div><div class="card-body"><p class="hint">Dinheiro que saiu</p><button type="button" class="btn primary block" data-act="newLoss">${ic('plus')}Novo gasto</button></div></section><section class="card t-green"><div class="card-head"><h2>${ic('up')}Inserir ganhos</h2></div><div class="card-body"><p class="hint">Dinheiro que entrou</p><button type="button" class="btn primary block" data-act="newGain">${ic('plus')}Novo ganho</button></div></section></div>`;
 Object.assign(acts,{

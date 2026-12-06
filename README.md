@@ -107,3 +107,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.19.3
 - Dados mais seguros: além do armazenamento do WebView, cada salvamento grava uma cópia em arquivo no aparelho (com cópia anterior de reserva). Ao abrir, o app lê essa cópia primeiro; se o WebView perder os dados, eles voltam sozinhos.
+
+### v1.20.0
+- Revisão de notificações perdidas: ao ligar o serviço e sempre que o app abre, ele revisa o que ainda está na bandeja do Android e traz o que não tinha sido visto (sem duplicar). Botão "Revisar notificações perdidas" no Início e em Ajustes > Notificações.

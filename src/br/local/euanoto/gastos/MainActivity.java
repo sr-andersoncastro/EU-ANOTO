@@ -110,6 +110,8 @@ public class MainActivity extends Activity {
                 android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(this, NotifService.class));
         } catch (Throwable ignored) {
         }
+        NotifService sv = NotifService.instance;
+        if (sv != null) sv.scan();
         if (web != null) web.evaluateJavascript("window.gastosRefresh&&gastosRefresh()", null);
     }
 

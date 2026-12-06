@@ -35,6 +35,12 @@ public final class Bridge {
         }
 
         @JavascriptInterface
+        public int rescan() {
+            NotifService s = NotifService.instance;
+            return s == null ? -1 : s.scan();
+        }
+
+        @JavascriptInterface
         public boolean saveData(String text) {
             return Store.writeData(a, text);
         }
