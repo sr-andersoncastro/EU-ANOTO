@@ -104,3 +104,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.19.2
 - Reconhecimento mais rápido: a notificação agora avisa a tela na hora (antes esperava a próxima checagem), a checagem caiu de 4 s para ~1 s, o serviço pede para ser religado sozinho quando o Android o solta, e a tela de leitura ganhou a dica de bateria "Sem restrições".
+
+### v1.19.3
+- Dados mais seguros: além do armazenamento do WebView, cada salvamento grava uma cópia em arquivo no aparelho (com cópia anterior de reserva). Ao abrir, o app lê essa cópia primeiro; se o WebView perder os dados, eles voltam sozinhos.

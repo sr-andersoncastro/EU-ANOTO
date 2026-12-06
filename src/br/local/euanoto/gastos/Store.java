@@ -77,6 +77,55 @@ public final class Store {
         }
     }
 
+    // ---- cópia dos dados do app em arquivo (não depende do armazenamento do WebView) ----
+    public static boolean writeData(Context c, String text) {
+        synchronized (LOCK) {
+            try {
+                java.io.File dir = c.getApplicationContext().getFilesDir();
+                java.io.File cur = new java.io.File(dir, "dados.json"), tmp = new java.io.File(dir, "dados.tmp"), bak = new java.io.File(dir, "dados.bak");
+                java.io.FileOutputStream o = new java.io.FileOutputStream(tmp);
+                try {
+                    o.write(text.getBytes("UTF-8"));
+                    o.getFD().sync();
+                } finally {
+                    o.close();
+                }
+                if (cur.exists()) {
+                    bak.delete();
+                    cur.renameTo(bak);
+                }
+                return tmp.renameTo(cur);
+            } catch (Throwable e) {
+                return false;
+            }
+        }
+    }
+
+    public static String readData(Context c) {
+        synchronized (LOCK) {
+            java.io.File dir = c.getApplicationContext().getFilesDir();
+            for (String n : new String[]{"dados.json", "dados.bak"}) {
+                try {
+                    java.io.File f = new java.io.File(dir, n);
+                    if (!f.exists() || f.length() == 0) continue;
+                    java.io.FileInputStream in = new java.io.FileInputStream(f);
+                    try {
+                        byte[] b = new byte[(int) f.length()];
+                        int off = 0, r;
+                        while (off < b.length && (r = in.read(b, off, b.length - off)) > 0) off += r;
+                        String s = new String(b, 0, off, "UTF-8");
+                        new JSONObject(s);   // só aceita se for um JSON inteiro
+                        return s;
+                    } finally {
+                        in.close();
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            return "";
+        }
+    }
+
     // ---- apps monitorados ----
     public static boolean anyBills(Context c) {
         return p(c).getBoolean("any_bills", false);

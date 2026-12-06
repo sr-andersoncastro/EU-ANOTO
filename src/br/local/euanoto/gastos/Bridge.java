@@ -35,6 +35,16 @@ public final class Bridge {
         }
 
         @JavascriptInterface
+        public boolean saveData(String text) {
+            return Store.writeData(a, text);
+        }
+
+        @JavascriptInterface
+        public String loadData() {
+            return Store.readData(a);
+        }
+
+        @JavascriptInterface
         public boolean listenerEnabled() {
             String s = Settings.Secure.getString(a.getContentResolver(), "enabled_notification_listeners");
             return s != null && s.contains(a.getPackageName());

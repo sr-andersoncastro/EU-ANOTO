@@ -27,7 +27,8 @@ const defaults=()=>({version:1,categories:[
 ],entries:[],opening:0});
 
 let data;
-try{const stored=window.EncryptedStore?EncryptedStore.load():localStorage.getItem(KEY);data=stored?JSON.parse(stored):defaults()}
+try{let stored=null;try{if(window.AndroidNotif&&AndroidNotif.loadData)stored=AndroidNotif.loadData()||null}catch(e){}
+if(!stored)stored=window.EncryptedStore?EncryptedStore.load():localStorage.getItem(KEY);data=stored?JSON.parse(stored):defaults()}
 catch(e){document.body.innerHTML='<main><h1>Não foi possível abrir seus dados</h1><p class="text">Feche e abra o aplicativo. Os dados existentes não foram substituídos. Se o problema persistir, restaure seu backup.</p></main>';throw e}
 
 function normalized(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim()}
@@ -135,6 +136,7 @@ function save(){
   const text=JSON.stringify(data);
   if(window.EncryptedStore){if(!EncryptedStore.save(text))throw Error('Não foi possível salvar. Tente novamente antes de fechar o aplicativo.');localStorage.removeItem(KEY)}
   else localStorage.setItem(KEY,text);
+  try{if(window.AndroidNotif&&AndroidNotif.saveData)AndroidNotif.saveData(text)}catch(e){}
   backupDirty=true;clearTimeout(backupTimer);
   if(backupStatus?.enabled)backupTimer=setTimeout(()=>writeCloudBackup(false),1500);
   if(window.AndroidPlus)AndroidPlus.call('schedule','',JSON.stringify(window.GastosLembretes?[GastosLembretes.items(),GastosLembretes.hour()]:[data.recurring.filter(r=>r.active).map(r=>({id:r.id,date:r.nextDue,lead:r.lead}))]));
