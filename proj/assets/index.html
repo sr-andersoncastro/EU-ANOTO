@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<title>Eu Anoto Gastos</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("gastos-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="gastos.css">
+</head>
+<body>
+<header class="topbar"><span class="wordmark-wrap"><img class="wordmark" src="wordmark.png" alt="Eu Anoto"></span><span class="theme-ic" id="themeIc" aria-hidden="true"></span><label class="switch" title="Modo escuro"><input type="checkbox" id="themeSwitch" data-change="theme" aria-label="Modo escuro"><span></span></label></header>
+<main id="main"></main>
+<nav id="nav" aria-label="Navegação principal"></nav>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="dialogs.js"></script>
+<script src="voice.js"></script>
+<script src="export.js"></script>
+<script src="device.js"></script>
+<script src="dup-core.js"></script>
+<script src="duplicados.js"></script>
+<script src="gastos.js"></script>
+</body>
+</html>

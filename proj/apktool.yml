@@ -1,0 +1,19 @@
+version: 2.12.1
+apkFileName: sem-assinar.apk
+isFrameworkApk: false
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: '26'
+  targetSdkVersion: '34'
+packageInfo:
+  forcedPackageId: '127'
+versionInfo:
+  versionCode: '13'
+  versionName: 1.8.1
+resourcesAre: false
+sharedLibrary: false
+sparseResources: false
+doNotCompress:
+- resources.arsc

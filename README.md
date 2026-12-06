@@ -1,9 +1,62 @@
-# Eu Anoto
+# Eu Anoto Gastos
 
-Controle financeiro pessoal (ganhos, gastos, orçamento, contas recorrentes, relatórios).
-Versão atual: **v0.9 (Android)**. Objetivo: melhorar o app e criar uma versão **iOS**.
+App Android só de **finanças** (ganhos, gastos, orçamento, contas recorrentes, relatórios, backup) com **uma** função especial: **ler as notificações do banco** e deixar os gastos e ganhos prontos para confirmar.
 
-- `original-v0.9/web/` – código-fonte recuperado do APK (HTML/CSS/JS, WebView)
-- `original-v0.9/apk/` – APK original
-- `screenshots/` – telas (com dados fictícios)
-- `docs/ANALISE.md` – análise técnica e plano de melhorias / iOS
+Montado com o mesmo método do ColorDrive (`apktool` + `dx` + `apksig`, sem Android Studio).
+A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Drive e sem bloqueio por biometria.
+
+## O que faz
+- **Leitura de notificações** (`NotifService`): só dos apps de banco marcados na lista (Nubank, Inter, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Mercado Pago, PicPay, C6, PagBank, Google Carteira, Samsung Wallet). Notificação de qualquer outro app é descartada sem ser lida nem guardada.
+- Reconhece compra, Pix, pagamento, saque (gasto) e Pix/transferência recebida (ganho). Ignora fatura, oferta, empréstimo, código, limite e rendimento. Na dúvida, não lança.
+- O que for reconhecido aparece no **Início** em "Detectados nas notificações". Para cada item: **Adicionar**, **Editar** (abre o lançamento para ajustar categoria/valor) ou **Ignorar**. Também há "Adicionar todos" e a opção "Adicionar gastos sozinho" (desligada por padrão). **Pix recebido e outros ganhos nunca entram sozinhos**: ficam na fila "Aguardando sua decisão" (Adicionar, Editar, Ignorar ou Decidir depois).
+- Categoria sugerida pelo nome do local (posto → Combustível, mercado → Mercado, etc.); o resto vai para "Outros gastos" / "Outros ganhos".
+- **Sem permissão de internet**: nada sai do aparelho. Só guarda valor, local, forma de pagamento, hora e o texto da notificação (para você conferir), até você aceitar ou ignorar.
+
+## Aparência
+Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
+
+## Instalar e ativar (Android 8+)
+1. Instale o `EuAnotoGastos-v1.8.1.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+2. Abra o app → **Ajustes → Leitura das notificações**.
+3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
+4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
+5. Confira os bancos que quer ler na mesma tela.
+
+Em alguns celulares (Samsung, Xiaomi) é preciso tirar o app da economia de bateria para a leitura não parar.
+
+## Limites conhecidos
+- **Não foi testado em celular de verdade** pelo autor do código; o interpretador foi testado com textos de exemplo (`test/ParserTest.java`), que são aproximações. Os textos reais de cada banco variam: se algum gasto não for reconhecido ou vier errado, mande o texto da notificação para ajustar as regras em `NotifParser.java`.
+- Os nomes de pacote dos apps (`Apps.java`) podem estar errados para algum banco; um pacote errado simplesmente não lê nada.
+- Os dados ficam no armazenamento do app, **sem criptografia extra** (o Eu Anoto v0.9 usava o cofre do Android).
+- Só Android. iPhone não permite que um app leia notificações de outros apps.
+- Assinatura apenas v2 (Android 7+), porque o `apksig` disponível aqui é antigo.
+
+## Gerar o APK
+Precisa de Java 17+ e Python 3. Numa pasta de ferramentas, baixe (todos do Maven Central):
+
+| Arquivo | Origem |
+|---|---|
+| `apktool.jar` | `org.apktool:apktool-cli:2.12.1` |
+| `apksig.jar` | `com.android.tools.build:apksig:2.3.0` |
+| `dx.jar` | `com.jakewharton.android.repackaged:dalvik-dx:16.0.1` |
+| `android.jar` | `org.robolectric:android-all:15-robolectric-14663667-2` |
+
+```bash
+./build.sh /pasta/das/ferramentas   # roda os testes, compila, monta, assina e verifica
+# resultado: saida/EuAnotoGastos.apk
+```
+
+## Pastas
+| Pasta | O que tem |
+|---|---|
+| `src/` | Java: `MainActivity` (WebView), `Bridge` (ponte com a tela), `NotifService`, `NotifParser`, `Store`, `Apps` |
+| `proj/` | Projeto do APK: manifesto, ícone, `assets/` (a tela em HTML/JS; `gastos.js` é a parte nova) |
+| `test/` | Teste do interpretador de notificações |
+| `assinatura/` | Alinhamento, assinatura e a chave `key.p12` (**privada: sem ela não dá para atualizar o app mantendo os dados**) |
+
+
+## Procurar duplicados (v1.8.0)
+
+Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos). Compara só lançamentos do mesmo tipo e **mesmo valor até os centavos**; pontua data, horário do registro, texto, forma de pagamento e categoria. *Idêntico* = mesmo valor, mesmo dia e registrados com até 2 min de diferença. Você escolhe qual manter; o resto vai para a Lixeira. Também sugere pares entrada×saída (transferência própria) e marca notificações que repetem um lançamento ou outra notificação (banco + Google Carteira). Teste do motor: `node test/dup-test.js`.
+
+**Termômetro (1.8.1):** cada notificação com chance de ser repetida mostra 4 barras: 1 = só o mesmo valor, 2 = + mesmo dia, 3 = + horário ou texto parecidos, 4 = quase certo. Do nível 3 em diante ela fica de fora do "Adicionar todos" e da adição automática.
