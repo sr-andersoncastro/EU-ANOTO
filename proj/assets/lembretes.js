@@ -87,6 +87,15 @@ function assistCard(){
     return row({icon:'bell',title:esc(x.title),sub:`<strong style="color:${col}">${whenTxt(x.n).replace(/^./,c=>c.toUpperCase())}</strong>${x.amount?' · '+money(x.amount):''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`})}).join('');
   return card('bell','Assistente de pagamentos',rows,`<button type="button" class="link" data-act="bills">Ver todos${ic('chevron')}</button>`,true,'red');
 }
-window.GastosLembretes={items,hour,assistCard,editor,count:()=>open_().length};
+/* Painel: todos os gastos recorrentes, sempre visíveis na primeira página. */
+function recurringCard(){
+  const list=data.recurring.filter(r=>r.active).slice().sort((x,y)=>x.nextDue.localeCompare(y.nextDue));
+  if(!list.length)return card('repeat','Gastos recorrentes','<p class="text">Cadastre suas contas fixas (aluguel, internet, assinaturas) e o app avisa antes de vencer.</p><div class="stack"><button type="button" class="btn primary block" data-act="editRecurring">Cadastrar conta recorrente</button></div>','',false,'purple');
+  const perMonth=list.reduce((a,r)=>a+(r.frequency==='monthly'?r.amount:r.frequency==='weekly'?Math.round(r.amount*52/12):Math.round(r.amount/12)),0);
+  const rows=list.slice(0,8).map(r=>{const n=dayDiff(r.nextDue),col=n<0?'#ef4444':n<=2?'#f59e0b':'inherit';
+    return row({icon:'repeat',title:esc(r.name),sub:`<span style="color:${col}">${esc(br(r.nextDue))} · ${whenTxt(n)}</span>`,end:`<span>${money(r.amount)}</span>`,act:'editRecurring',id:r.id})}).join('');
+  return card('repeat','Gastos recorrentes',`<p class="hint" style="padding:10px 16px 0">Cerca de <strong>${money(perMonth)}</strong> por mês em ${list.length} conta${list.length===1?'':'s'}.</p>${rows}`,`<button type="button" class="link" data-act="recurring">Ver todas${ic('chevron')}</button>`,true,'purple');
+}
+window.GastosLembretes={items,hour,assistCard,editor,recurringCard,count:()=>open_().length};
 try{save()}catch(e){}
 })();
