@@ -85,3 +85,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.18.0
 - Primeira página (Painel) reformulada em layout compacto: KPIs 2×2 com ícone ao lado, anéis 3D lado a lado (Ganhos e gastos / Gastos por categoria), "Dia a dia" com medidores e gráfico de 30 dias, comparação em 3 colunas e listas mais densas.
+
+### v1.18.1
+- Início e Relatórios refeitos seguindo o desenho: Controle diário (4 indicadores + lançamentos diários com gráfico), Comparação com o período anterior com selo "Variação de gastos", anéis 3D lado a lado (Ganhos e gastos / Gastos por categoria), Evolução por dia, Ganhos por fonte e botões PDF/Excel. Menu "Extrato" passou a se chamar "Entradas".
