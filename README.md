@@ -101,3 +101,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.19.1
 - Janela de recorrentes refeita: "Ganhos e gastos recorrentes", separada em Gastos e Ganhos, com total por mês, valor em destaque e botões Paguei/Recebi.
+
+### v1.19.2
+- Reconhecimento mais rápido: a notificação agora avisa a tela na hora (antes esperava a próxima checagem), a checagem caiu de 4 s para ~1 s, o serviço pede para ser religado sozinho quando o Android o solta, e a tela de leitura ganhou a dica de bateria "Sem restrições".

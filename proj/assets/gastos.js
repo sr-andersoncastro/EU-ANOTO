@@ -95,7 +95,7 @@ function refresh(force){
   if(force||key!==lastKey){lastKey=key;if(page==='Início'||page==='Ajustes')render();if(openSheet('notifset'))drawNotifSettings()}
 }
 window.gastosRefresh=()=>refresh(false);
-setInterval(()=>{if(!document.hidden)refresh(false)},4000);
+setInterval(()=>{if(!document.hidden)refresh(false)},1200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false)});
 
 /* ---------- Início: card de detectados / convite para ativar ---------- */
@@ -214,6 +214,7 @@ function drawNotifSettings(){
     <p class="text" style="margin-top:12px"><strong>${on?'Leitura ativada':'Leitura desativada'}</strong></p>
     <p class="text">Quando seu banco avisa uma compra, Pix ou pagamento, o app reconhece o valor e deixa pronto para você confirmar. ${on?'':'Para funcionar, o Android pede sua permissão:'}</p>
     ${steps}
+    ${on?`<div class="notice" style="margin-top:12px"><strong>Está demorando para reconhecer?</strong><br>O Android pode "dormir" o app para economizar bateria. Em <strong>Abrir informações do app → Bateria</strong>, escolha <strong>Sem restrições</strong>.</div><div class="stack" style="margin-top:8px"><button type="button" class="btn block" data-act="notifInfo">Abrir informações do app</button></div>`:''}
     <h3>Apps lidos</h3>
     <p class="hint">Só as notificações destes apps são lidas. As de qualquer outro app são descartadas na hora, sem ler nem guardar.</p>
     ${sorted.map(a=>`<label class="app-line"><input type="checkbox" data-change="notifApp" data-pkg="${esc(a.pkg)}"${a.enabled?' checked':''}><span>${esc(a.name)}<small>${a.installed?'Instalado':'Não instalado'}</small></span></label>`).join('')}

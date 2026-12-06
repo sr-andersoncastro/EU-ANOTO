@@ -43,9 +43,19 @@ public class NotifService extends NotificationListenerService {
             d.pkg = pkg;
             d.app = app;
             d.id = sha1(pkg + "|" + title + "|" + text + "|" + (sbn.getPostTime() / 60000L));
-            Store.add(this, d);
+            if (Store.add(this, d)) MainActivity.ping();
         } catch (Throwable ignored) {
             // Uma notificação estranha nunca pode derrubar o serviço.
+        }
+    }
+
+    @Override
+    public void onListenerDisconnected() {
+        // O Android às vezes solta o serviço (economia de bateria): pede para ligar de novo na hora.
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 24)
+                requestRebind(new android.content.ComponentName(this, NotifService.class));
+        } catch (Throwable ignored) {
         }
     }
 

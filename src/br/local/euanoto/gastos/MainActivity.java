@@ -24,6 +24,18 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final int REQ_CHOOSE = 11, REQ_SAVE = 12;
     private WebView web;
+    private static java.lang.ref.WeakReference<MainActivity> live;
+
+    /** Avisa a tela, na hora, que chegou uma notificação nova (sem esperar a próxima checagem). */
+    static void ping() {
+        final MainActivity a = live == null ? null : live.get();
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            public void run() {
+                if (a.web != null) a.web.evaluateJavascript("window.gastosRefresh&&gastosRefresh()", null);
+            }
+        });
+    }
     private ValueCallback<Uri[]> chooser;
     private byte[] pendingBytes;
     private String pendingRequest;
@@ -36,6 +48,7 @@ public class MainActivity extends Activity {
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         web = new WebView(this);
+        live = new java.lang.ref.WeakReference<MainActivity>(this);
         setContentView(web);
         // Começa no tema salvo (padrão: escuro), antes da tela carregar, para não piscar branco.
         applyTheme(getSharedPreferences("gastos_ui", MODE_PRIVATE).getBoolean("dark", true), false);
@@ -91,6 +104,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try {
+            String en = android.provider.Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+            if (en != null && en.contains(getPackageName()) && android.os.Build.VERSION.SDK_INT >= 24)
+                android.service.notification.NotificationListenerService.requestRebind(new android.content.ComponentName(this, NotifService.class));
+        } catch (Throwable ignored) {
+        }
         if (web != null) web.evaluateJavascript("window.gastosRefresh&&gastosRefresh()", null);
     }
 
