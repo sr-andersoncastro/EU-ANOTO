@@ -16,7 +16,7 @@ A interface é a do Eu Anoto v0.9 (HTML/JS), sem voz, sem localização, sem Dri
 Tema **escuro** (padrão), no estilo do ColorDrive: fundo preto em degradê e quadrados com borda neon intensa e interior esfumaçado (a cor da borda vaza para dentro). Uma chave no topo e em Ajustes → Aparência liga e desliga o modo escuro; o logo do app aparece como marca-d'água no fundo (visível através dos quadrados), como no ColorDrive. A escolha fica salva e a barra de status do Android acompanha.
 
 ## Instalar e ativar (Android 8+)
-1. Instale o `EuAnotoGastos-v1.8.1.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
+1. Instale o `EuAnotoGastos-v1.9.0.apk` (permita "instalar apps desconhecidos" para o app que abrir o arquivo).
 2. Abra o app → **Ajustes → Leitura das notificações**.
 3. **Android 13 ou mais novo:** toque em *Abrir informações do app* → menu **⋮** → **Permitir configurações restritas**. (O Android bloqueia o acesso às notificações para apps instalados fora da Play Store até você fazer isso.)
 4. Toque em *Liberar acesso*, escolha **Eu Anoto Gastos** e ative.
@@ -60,3 +60,5 @@ Precisa de Java 17+ e Python 3. Numa pasta de ferramentas, baixe (todos do Maven
 Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos). Compara só lançamentos do mesmo tipo e **mesmo valor até os centavos**; pontua data, horário do registro, texto, forma de pagamento e categoria. *Idêntico* = mesmo valor, mesmo dia e registrados com até 2 min de diferença. Você escolhe qual manter; o resto vai para a Lixeira. Também sugere pares entrada×saída (transferência própria) e marca notificações que repetem um lançamento ou outra notificação (banco + Google Carteira). Teste do motor: `node test/dup-test.js`.
 
 **Termômetro (1.8.1):** cada notificação com chance de ser repetida mostra 4 barras: 1 = só o mesmo valor, 2 = + mesmo dia, 3 = + horário ou texto parecidos, 4 = quase certo. Do nível 3 em diante ela fica de fora do "Adicionar todos" e da adição automática.
+
+**Deslizar (1.9.0):** deslize para os lados para trocar entre Início, Extrato, Relatórios e Ajustes, com animação (também nos botões de baixo). Não age com janela aberta nem sobre barras que rolam de lado.
