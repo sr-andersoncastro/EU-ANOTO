@@ -91,3 +91,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.18.2
 - Sem repetição entre telas: os gráficos e quadros de análise (Controle diário, comparação, anéis, evolução, ganhos por fonte) ficam só em Relatórios. O Início mostra alertas, assistente de pagamentos, indicadores, gastos recorrentes, orçamento, parcelas, saldo por conta e últimos lançamentos.
+
+### v1.18.3
+- Início: removido o card "Gastos recorrentes" (os vencimentos continuam aparecendo no Assistente de pagamentos e em Ajustes).
