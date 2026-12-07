@@ -37,7 +37,7 @@ public final class NotifParser {
             "pix realizado", "pix efetuado", "voce enviou", "transferencia enviada",
             "transferencia realizada", "transferencia efetuada", "enviou um pix", "debito em conta",
             "debito automatico", "recebeu seu pix", "recebeu o seu pix", "recebeu sua transferencia", "saque", "boleto pago", "pagamento de boleto", "pagamento de conta",
-            "recarga", "voce transferiu", "compra parcelada", "compra em ", "voce fez um pix", "fez um pix"};
+            "recarga", "voce transferiu"};
     // Frases de saída mais soltas (InfinitePay etc.): só valem se a mensagem não indicar recebimento.
     private static final String[] LOSS_LOOSE = {"pagamento de r$", "transferencia de r$", "pagamento no valor", "pago com sucesso", "pagamento enviado", "transferencia enviada"};
     private static final String[] GAIN_WEAK = {"recebeu", "recebido", "deposito", "credito em conta", "salario"};
@@ -313,15 +313,9 @@ public final class NotifParser {
     }
 
     private static String payment(String n) {
-        boolean debit = n.contains("debito");
-        boolean credit = (n.contains("credito") && !n.contains("credito em conta") && !n.contains("creditad") && !n.contains("creditamos"))
-                || n.contains("parcelad") || Pattern.compile("\\b\\d{1,2}\\s?x\\b").matcher(n).find();
-        // "Pix no crédito" / "Pix parcelado" é compra no cartão; Pix comum continua Pix.
-        if (credit && !debit) return "Cartão de crédito";
         if (n.contains("pix")) return "Pix";
-        if (debit) return "Cartão de débito";
-        // "Compra aprovada no cartão final 1234" sem dizer débito: na maioria dos bancos é o crédito.
-        if (n.contains("cartao") && (n.contains("compra") || n.contains("aprovad"))) return "Cartão de crédito";
+        if (n.contains("credito") && !n.contains("credito em conta")) return "Cartão de crédito";
+        if (n.contains("debito")) return "Cartão de débito";
         if (n.contains("boleto") || n.contains("transferencia") || n.contains(" ted") || n.contains(" doc")) return "Transferência";
         return "Não informado";
     }

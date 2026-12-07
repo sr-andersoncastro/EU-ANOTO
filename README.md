@@ -129,7 +129,3 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 ### v1.20.5
 - Aviso de novo boleto/DDA reconhecido como possível gasto em qualquer banco (Itaú, Bradesco, Santander, Inter, Caixa, C6, BB, PicPay, Mercado Pago, Sicredi...), com o nome de quem cobra.
 - Mais bancos reconhecidos pelo nome do app (Sicredi, Sicoob, Banrisul, Safra, Ailos, Unicred).
-
-### v1.21.0
-- Novo setor **Cartão de crédito** no Início: total de compras no crédito do mês, barra Crédito x Débito x Pix e lista por mês (com navegação) e por dia; parcelas entram no mês de cada uma.
-- Notificações: compra no cartão sem a palavra "débito", compra parcelada e "Pix no crédito" agora são reconhecidas como Cartão de crédito.
