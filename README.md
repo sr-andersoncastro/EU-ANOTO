@@ -125,3 +125,7 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.20.4
 - Reconhece o aviso "Você tem um novo boleto" (Nubank e similares) como possível gasto, mostrando o tipo (luz, água, mensalidade...) e quem cobra. Ex.: "Conta de luz · Companhia estadual de distribuicao de energia", R$ 353,71.
+
+### v1.20.5
+- Aviso de novo boleto/DDA reconhecido como possível gasto em qualquer banco (Itaú, Bradesco, Santander, Inter, Caixa, C6, BB, PicPay, Mercado Pago, Sicredi...), com o nome de quem cobra.
+- Mais bancos reconhecidos pelo nome do app (Sicredi, Sicoob, Banrisul, Safra, Ailos, Unicred).
