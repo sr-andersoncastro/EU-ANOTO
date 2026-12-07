@@ -10,8 +10,8 @@ sdkInfo:
 packageInfo:
   forcedPackageId: '127'
 versionInfo:
-  versionCode: 45
-  versionName: 1.20.5
+  versionCode: 46
+  versionName: 1.21.0
 resourcesAre: false
 sharedLibrary: false
 sparseResources: false
