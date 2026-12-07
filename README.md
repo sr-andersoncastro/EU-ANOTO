@@ -119,3 +119,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### Retorno à v1.20.2
 - Pedido do usuário: voltar à v1.20.2. As versões 1.21.0 a 1.24.0 foram desfeitas (continuam no histórico do git). O número interno (versionCode) subiu para 42 só para o Android aceitar instalar por cima, sem apagar dados.
+
+### v1.20.3
+- Nova paleta de cores, tirada da foto de referência (rosa, pêssego, lavanda, menta e coral), aplicada em tudo (temas claro e escuro, gráficos, botões e janelas). Os cards e o layout ficam exatamente como na 1.20.2.

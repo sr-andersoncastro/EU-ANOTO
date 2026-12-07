@@ -24,7 +24,7 @@ submitEntry=function(e){
 };
 function card_(){
   const b=budgetStats().sort((a,c)=>c.ratio-a.ratio).slice(0,4);if(!b.length)return '';
-  const rows=b.map(x=>{const pct=Math.round(x.ratio*100),col=x.ratio>=1?'#ef4444':x.ratio>=.8?'#f59e0b':'#22c55e';
+  const rows=b.map(x=>{const pct=Math.round(x.ratio*100),col=x.ratio>=1?'#f99b9b':x.ratio>=.8?'#f3b995':'#8fdccf';
     return `<div class="row" style="display:block;min-height:0;padding:10px 0"><div class="inline" style="justify-content:space-between"><strong>${esc(data.categories.find(c=>c.id===x.category)?.name||'Categoria')}</strong><span>${money(x.spent)} de ${money(x.limit)}</span></div><div class="bar"><i style="width:${Math.min(100,pct)}%;background:${col}"></i></div><small style="color:${col}">${pct}% do limite${x.ratio>=1?' · estourado':x.ratio>=.8?' · perto do limite':''}</small></div>`}).join('');
   return card('target','Orçamento do mês',`<div style="padding:4px 16px 8px">${rows}</div>`,`<button type="button" class="link" data-act="budgets">Editar${ic('chevron')}</button>`,false,'purple');
 }

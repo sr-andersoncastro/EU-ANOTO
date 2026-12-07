@@ -126,8 +126,8 @@ function trendCard(es){
   const area=k=>`${line(k)} L${X(buckets.length-1).toFixed(1)} ${T+ph} L${X(0).toFixed(1)} ${T+ph} Z`;
   const grid=[0,1,2,3,4].map(i=>`<line x1="${L}" x2="${W-8}" y1="${Y(nice*i)}" y2="${Y(nice*i)}" stroke="#e2e8f0" stroke-dasharray="3 3"/><text x="${L-6}" y="${Y(nice*i)+3}" text-anchor="end">R$${fmt(nice*i)}</text>`).join('');
   const every=Math.max(1,Math.ceil(buckets.length/6)),xl=buckets.map((b,i)=>i%every?'':`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${b.label}</text>`).join('');
-  const dots=buckets.length<=31?buckets.map((b,i)=>`<circle cx="${X(i)}" cy="${Y(b.gain)}" r="2.5" fill="#16a34a"/><circle cx="${X(i)}" cy="${Y(b.loss)}" r="2.5" fill="#f97316"/>`).join(''):'';
-  const body=es.length?`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ganhos e gastos ao longo do período">${grid}${xl}<path d="${area('loss')}" fill="#f97316" opacity=".12"/><path d="${line('gain')}" fill="none" stroke="#16a34a" stroke-width="2.5"/><path d="${line('loss')}" fill="none" stroke="#f97316" stroke-width="2.5"/>${dots}</svg><div class="chart-legend"><span><i style="background:#16a34a"></i>Ganhos</span><span><i style="background:#f97316"></i>Gastos</span></div>`:empty('Sem lançamentos neste período.');
+  const dots=buckets.length<=31?buckets.map((b,i)=>`<circle cx="${X(i)}" cy="${Y(b.gain)}" r="2.5" fill="#6fc7b8"/><circle cx="${X(i)}" cy="${Y(b.loss)}" r="2.5" fill="#f3b995"/>`).join(''):'';
+  const body=es.length?`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ganhos e gastos ao longo do período">${grid}${xl}<path d="${area('loss')}" fill="#f3b995" opacity=".12"/><path d="${line('gain')}" fill="none" stroke="#6fc7b8" stroke-width="2.5"/><path d="${line('loss')}" fill="none" stroke="#f3b995" stroke-width="2.5"/>${dots}</svg><div class="chart-legend"><span><i style="background:#6fc7b8"></i>Ganhos</span><span><i style="background:#f3b995"></i>Gastos</span></div>`:empty('Sem lançamentos neste período.');
   return card('chart',monthly?'Evolução por mês':'Evolução por dia',body,'',false,'blue');
 }
 function incomeCard(es){

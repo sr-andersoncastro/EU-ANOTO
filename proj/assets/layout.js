@@ -5,9 +5,9 @@
 PATHS.coins='<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>';
 PATHS.layers='<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/>';
 PATHS.bars='<path d="M5 21V11M12 21V4M19 21v-7"/>';
-const GREENS=['#22c55e','#4ade80','#16a34a','#86efac','#10b981','#34d399'];
-const GOLD=['#f5b301','#fbbf24','#d97706','#fcd34d','#b45309'];
-const CATC=['#f5b301','#a855f7','#38bdf8','#ef4444','#22c55e','#f97316'];
+const GREENS=['#b8e8e0','#8fdccf','#6fc7b8','#d4f2ed','#9adbd0','#86d0c4'];
+const GOLD=['#fbd9c0','#f3b995','#e8a47e','#f6c4a4','#c98660'];
+const CATC=['#fbd9c0','#b6b3ee','#f99b9b','#b8e8e0','#e9b9b9','#d2cffa'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const cname=id=>data.categories.find(c=>c.id===id)?.name||'Outros';
 const sgn=v=>(v<0?'-':'')+money(Math.abs(v));
@@ -99,7 +99,7 @@ function controle(es){
     return `<li><i class="${s<0?'neg':'pos'}"></i><span>${dl(d.date)}</span><b class="${s<0?'loss':s>0?'gain':''}">${s>0?'+':''}${sgn(s)}</b></li>`}).join('');
   const net2=tg-tl;
   const panel=`<div class="mk-panel"><div class="mk-ph"><span class="mk-pi">${ic('bars')}</span><strong>Lançamentos diários ${PT[period]||'do período'}</strong><small>Total no período: <b class="${net2<0?'loss':'gain'}">${sgn(net2)}</b></small></div>
-    <div class="mk-pb"><ul class="mk-days">${rows}</ul>${lineChart(days,[{key:'loss',color:'#f59e0b'}],{W:200,H:128,axis:'right',fs:8.5})}</div></div>`;
+    <div class="mk-pb"><ul class="mk-days">${rows}</ul>${lineChart(days,[{key:'loss',color:'#f99b9b'}],{W:200,H:128,axis:'right',fs:8.5})}</div></div>`;
   return card('calendar','Controle diário',k+panel,'',false,'orange');
 }
 function comparacao(){
@@ -119,9 +119,9 @@ function rings(es){
   const lossIds=data.categories.filter(c=>c.type==='loss').map(c=>c.id);
   const gi=g.map(([id,v],i)=>({v,c:GREENS[i%GREENS.length]}));
   const li=l.map(([id,v],i)=>({id,v,c:CATC[i%CATC.length]}));
-  const net=tg-tl,lc=li[0]?li[0].c:'#f59e0b';
+  const net=tg-tl,lc=li[0]?li[0].c:'#f99b9b';
   const left=(tg||tl)?`<div class="mk-rl"><div class="mk-rb">${ringSvg([{r:52,w:12,items:gi},{r:36,w:11,items:l.map(([id,v],i)=>({v,c:GOLD[i%GOLD.length]}))}])}<div class="mk-c"><small>Saldo</small><strong class="${net<0?'loss':'gain'}">${sgn(net)}</strong></div></div>
-    <div class="mk-lg"><div><i style="background:#22c55e"></i><span>Ganhos</span><b class="gain">${money(tg)}</b></div><div><i style="background:#f59e0b"></i><span>Gastos</span><b class="loss">${money(tl)}</b></div><div class="tot"><span>Total</span><b>${money(tl)}</b></div></div></div>`:empty('Sem lançamentos.');
+    <div class="mk-lg"><div><i style="background:#8fdccf"></i><span>Ganhos</span><b class="gain">${money(tg)}</b></div><div><i style="background:#f99b9b"></i><span>Gastos</span><b class="loss">${money(tl)}</b></div><div class="tot"><span>Total</span><b>${money(tl)}</b></div></div></div>`:empty('Sem lançamentos.');
   const right=tl?`<div class="mk-rl"><div class="mk-rb">${ringSvg([{r:42,w:25,items:li}])}<div class="mk-c"><small>Total</small><strong>${money(tl)}</strong></div></div>
     <div class="mk-lg">${l.slice(0,4).map(([id,v],i)=>`<div class="cat"><i style="background:${li[i].c}"></i><span>${esc(cname(id))}</span><b class="loss">${money(v)}</b><em>${pc(v/tl*100)}</em></div>`).join('')}</div></div>`:empty('Sem gastos.');
   return `<div class="mk-two">${card('layers','Ganhos e gastos',left,'',false,'green')}${card('tag','Gastos por categoria',right,'',false,'purple')}</div>`;
@@ -129,7 +129,7 @@ function rings(es){
 function evolucao(es){
   const days=GastosDia.dayList(es);
   if(!days.length||!es.length)return '';
-  return card('bars','Evolução por dia',lineChart(days,[{key:'gain',color:'#22c55e'},{key:'loss',color:'#f59e0b'}],{W:340,H:150,axis:'left',fs:10})+`<div class="mk-leg"><span><i style="background:#22c55e"></i>Ganhos</span><span><i style="background:#f59e0b"></i>Gastos</span></div>`,'',false,'blue');
+  return card('bars','Evolução por dia',lineChart(days,[{key:'gain',color:'#8fdccf'},{key:'loss',color:'#f99b9b'}],{W:340,H:150,axis:'left',fs:10})+`<div class="mk-leg"><span><i style="background:#8fdccf"></i>Ganhos</span><span><i style="background:#f99b9b"></i>Gastos</span></div>`,'',false,'blue');
 }
 function fontes(es){
   const g=sums(es,'gain');

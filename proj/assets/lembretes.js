@@ -63,7 +63,7 @@ function drawList(open){
   const rows=list.map(x=>{const n=dayDiff(x.date);return row({icon:x.kind==='cartao'?'wallet':'repeat',title:esc(x.title),sub:`${esc(br(x.date))} · ${whenTxt(n)}${x.amount?' · '+money(x.amount):''}${x.src==='rec'?' · recorrente':x.repeat==='monthly'?' · todo mês':''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`,act:x.src==='bill'?'billEdit':'recurring',id:x.ref})}).join('');
   const ok=allowed();
   sheet('bills','Lembretes de pagamento',`<p class="hint" style="margin-top:12px">O assistente avisa <strong>2 dias antes, 1 dia antes e no dia</strong> do vencimento, às ${hour()}h. Vale para boletos, fatura do cartão, contas e contas recorrentes.</p>
-    <div class="notice" style="margin-top:12px;border-color:${ok?'#22c55e':'#fbbf24'}"><strong>${ok?'Avisos ativados':'Avisos desativados'}</strong><br>${ok?'O Android vai mostrar as notificações.':'Para receber as notificações, libere os avisos do app.'}${ok?'':'<div class="stack" style="margin-top:8px"><button type="button" class="btn primary block" data-act="billAllow">Liberar avisos</button></div>'}</div>
+    <div class="notice" style="margin-top:12px;border-color:${ok?'#8fdccf':'#fbd9c0'}"><strong>${ok?'Avisos ativados':'Avisos desativados'}</strong><br>${ok?'O Android vai mostrar as notificações.':'Para receber as notificações, libere os avisos do app.'}${ok?'':'<div class="stack" style="margin-top:8px"><button type="button" class="btn primary block" data-act="billAllow">Liberar avisos</button></div>'}</div>
     <div class="field" style="margin-top:12px"><label for="b-hour">Hora do aviso</label><select id="b-hour" data-change="remindHour">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===hour()?' selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></div>
     <div class="card" style="margin-top:12px">${rows||empty('Nada a pagar cadastrado. Toque em "Novo lembrete".')}</div>`,
     `<button type="button" class="btn" data-act="recurring">Contas recorrentes</button><button type="button" class="btn primary" data-act="billNew">Novo lembrete</button>`);
@@ -83,7 +83,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{save(
 function assistCard(){
   const near=open_().map(x=>({...x,n:dayDiff(x.date)})).filter(x=>x.n<=2);
   if(!near.length)return '';
-  const rows=near.slice(0,6).map(x=>{const col=x.n<0?'#ef4444':x.n===0?'#f59e0b':'#38bdf8';
+  const rows=near.slice(0,6).map(x=>{const col=x.n<0?'var(--loss)':x.n===0?'var(--warn)':'var(--info)';
     return row({icon:'bell',title:esc(x.title),sub:`<strong style="color:${col}">${whenTxt(x.n).replace(/^./,c=>c.toUpperCase())}</strong>${x.amount?' · '+money(x.amount):''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`})}).join('');
   return card('bell','Assistente de pagamentos',rows,`<button type="button" class="link" data-act="bills">Ver todos${ic('chevron')}</button>`,true,'red');
 }
@@ -92,7 +92,7 @@ function billsCard(){
   const list=open_().map(x=>({...x,n:dayDiff(x.date)}));
   const btn=`<button type="button" class="link" data-act="billNew">Novo${ic('plus')}</button>`;
   if(!list.length)return card('bell','Conferência de boletos e contas','<p class="text">Nenhum boleto ou conta cadastrado. Cadastre para o assistente avisar 2 dias antes, 1 dia antes e no dia.</p><div class="stack"><button type="button" class="btn primary block" data-act="billNew">Cadastrar boleto ou conta</button></div>','',false,'red');
-  const rows=list.slice(0,8).map(x=>{const col=x.n<0?'#ef4444':x.n<=2?'#f59e0b':'inherit';
+  const rows=list.slice(0,8).map(x=>{const col=x.n<0?'var(--loss)':x.n<=2?'var(--warn)':'inherit';
     return row({icon:x.kind==='cartao'?'wallet':'bell',title:esc(x.title),sub:`<span style="color:${col}">${esc(br(x.date))} · ${whenTxt(x.n)}</span>${x.amount?' · '+money(x.amount):''}`,end:`<button type="button" class="btn sm primary" data-act="billPay" data-id="${esc(x.id)}">Paguei</button>`})}).join('');
   return card('bell','Conferência de boletos e contas',rows,`<button type="button" class="link" data-act="bills">Ver todos${ic('chevron')}</button>`,true,'red');
 }
@@ -103,7 +103,7 @@ function recurringCard(){
   if(!list.length)return card('repeat','Ganhos e gastos recorrentes','<p class="text">Cadastre o que se repete todo mês: aluguel, internet, assinaturas, salário.</p>'+add,'',false,'purple');
   const mo=r=>r.frequency==='monthly'?r.amount:r.frequency==='weekly'?Math.round(r.amount*52/12):Math.round(r.amount/12);
   const g=list.filter(r=>r.type==='gain').reduce((a,r)=>a+mo(r),0),l=list.filter(r=>r.type!=='gain').reduce((a,r)=>a+mo(r),0);
-  const rows=list.slice(0,8).map(r=>{const n=dayDiff(r.nextDue),gain=r.type==='gain',col=n<0?'#ef4444':n<=2?'#f59e0b':'inherit';
+  const rows=list.slice(0,8).map(r=>{const n=dayDiff(r.nextDue),gain=r.type==='gain',col=n<0?'var(--loss)':n<=2?'var(--warn)':'inherit';
     return row({icon:gain?'up':'repeat',tone:gain?'gain':'',title:esc(r.name),sub:`<span style="color:${col}">${esc(br(r.nextDue))} · ${whenTxt(n).replace('vence','cai')}</span>`,end:`<span class="${gain?'gain':'loss'}">${gain?'+':'−'} ${money(r.amount)}</span>`,act:'editRecurring',id:r.id})}).join('');
   return card('repeat','Ganhos e gastos recorrentes',`<p class="hint" style="padding:10px 16px 0">Por mês: <strong class="gain">+ ${money(g)}</strong> · <strong class="loss">− ${money(l)}</strong></p>${rows}${add}`,`<button type="button" class="link" data-act="recurring">Ver todos${ic('chevron')}</button>`,true,'purple');
 }

@@ -25,14 +25,14 @@ function delta(c,p,kind){
   if(!c&&!p)return `<span class="cmp-d">—</span>`;
   const v=pct(c,p),up=c>p,same=c===p;
   const good=same?null:(kind==='loss'?!up:up);
-  const col=same?'inherit':good?'#22c55e':'#ef4444',arrow=same?'=':up?'▲':'▼';
+  const col=same?'inherit':good?'#8fdccf':'#f99b9b',arrow=same?'=':up?'▲':'▼';
   return `<span class="cmp-d" style="color:${col}">${arrow} ${v===null?'novo':Math.abs(v)+'%'}</span>`;
 }
 function head(R){return `<p class="hint" style="padding:10px 16px 0">Comparado com ${esc(R.label)}.</p>`}
 function totalsRows(R){
   const a=totals(within(R.cur)),b=totals(within(R.prev));
   const line=(title,c,p,kind,cls)=>`<div class="cmp-row"><div><strong>${title}</strong><small>antes: ${money(Math.abs(p))}</small></div><div class="cmp-v"><strong class="${cls||''}">${c<0?'− ':''}${money(Math.abs(c))}</strong>${delta(Math.abs(c),Math.abs(p),kind)}</div></div>`;
-  return line('Ganhos',a.gain,b.gain,'gain','gain')+line('Gastos',a.loss,b.loss,'loss','loss')+`<div class="cmp-row"><div><strong>Saldo</strong><small>antes: ${b.net<0?'− ':''}${money(Math.abs(b.net))}</small></div><div class="cmp-v"><strong class="${a.net<0?'loss':'gain'}">${a.net<0?'− ':''}${money(Math.abs(a.net))}</strong>${a.net===b.net?'<span class="cmp-d">=</span>':`<span class="cmp-d" style="color:${a.net>b.net?'#22c55e':'#ef4444'}">${a.net>b.net?'▲ +':'▼ − '}${money(Math.abs(a.net-b.net))}</span>`}</div></div>`;
+  return line('Ganhos',a.gain,b.gain,'gain','gain')+line('Gastos',a.loss,b.loss,'loss','loss')+`<div class="cmp-row"><div><strong>Saldo</strong><small>antes: ${b.net<0?'− ':''}${money(Math.abs(b.net))}</small></div><div class="cmp-v"><strong class="${a.net<0?'loss':'gain'}">${a.net<0?'− ':''}${money(Math.abs(a.net))}</strong>${a.net===b.net?'<span class="cmp-d">=</span>':`<span class="cmp-d" style="color:${a.net>b.net?'#8fdccf':'#f99b9b'}">${a.net>b.net?'▲ +':'▼ − '}${money(Math.abs(a.net-b.net))}</span>`}</div></div>`;
 }
 function fullCard(){
   const R=ranges();if(!R)return '';

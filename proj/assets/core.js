@@ -92,7 +92,7 @@ const name=catName;
 const byRecent=(a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0);
 
 /* Gastos por categoria (percentuais somam 100,0%) */
-const expenseColors=['#167D8D','#B35424','#7752A5','#BF3E68','#547B2D','#3168AB','#A26A0A','#8B4E6E','#267958','#765C3B','#5B5EB3','#AD4339','#647A85','#A65E81','#827620','#285775'];
+const expenseColors=['#b6b3ee','#f99b9b','#b8e8e0','#fbd9c0','#e9b9b9','#d2cffa','#8f8bdb','#e07f7f','#86d0c4','#f3b995','#d28f8f','#a9a5e8','#6fc7b8','#e8a47e','#c9c6f4','#c2a0a0'];
 function expenseBreakdown(records){
   const grouped=new Map();
   for(const r of records){if(r.type!=='loss')continue;grouped.set(r.category,(grouped.get(r.category)||0)+r.amount)}

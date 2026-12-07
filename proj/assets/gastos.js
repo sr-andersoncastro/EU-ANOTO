@@ -22,7 +22,7 @@ PATHS.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1
 const isDark=()=>document.documentElement.dataset.theme!=='light';
 function setTheme(dark,persist){
   document.documentElement.dataset.theme=dark?'dark':'light';
-  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=dark?'#0a0b10':'#f97316';
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=dark?'#0a0b10':'#f3b995';
   if(persist){try{localStorage.setItem('gastos-theme',dark?'dark':'light')}catch(e){}}
   document.querySelectorAll('input[data-change="theme"]').forEach(i=>{i.checked=dark});
   const t=document.getElementById('themeIc');if(t)t.innerHTML=ic(dark?'moon':'sun');
@@ -77,7 +77,7 @@ let flags={};
 const hot=id=>(flags[id]?.heat||0)>=3;
 const isPoss=d=>d.kind==='possible';
 const possLabel=d=>d.type==='gain'?'Possível ganho':'Possível gasto';
-const HC=['','#facc15','#fb923c','#f87171','#ef4444'];
+const HC=['','#facc15','#fb923c','#f87171','#f99b9b'];
 const thermo=h=>`<span class="thermo" title="${esc(GastosDupHeat[h])}" role="img" aria-label="Chance de repetido: ${h} de 4">${[1,2,3,4].map(i=>`<i style="${i<=h?'background:'+HC[h]+';box-shadow:0 0 6px '+HC[h]:''}"></i>`).join('')}</span>`;
 const GastosDupHeat=DupCore.HEAT;
 function addPending(list){
@@ -104,7 +104,7 @@ function inboxCard(){
   flags=GastosDup.flagPending(pend);
   if(!N)return '';
   if(pend.length){
-    const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(isPoss(d)?`<br><strong style="color:#fbbf24">${possLabel(d)}</strong>`:'')+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
+    const rows=pend.slice().sort((a,b)=>b.ts-a.ts).slice(0,20).map(d=>row({icon:d.type==='gain'?'up':'down',tone:d.type==='gain'?'gain':'',title:esc(d.desc||d.app),sub:esc(`${d.app} · ${when(d.ts)} · ${d.payment}`)+(isPoss(d)?`<br><strong style="color:var(--warn)">${possLabel(d)}</strong>`:'')+(flags[d.id]?`<br><span class="thermo-line">${thermo(flags[d.id].heat)}<strong style="color:${HC[flags[d.id].heat]}">${esc(GastosDupHeat[flags[d.id].heat])}</strong></span>`:d.type==='gain'?'<br><strong style="color:var(--accent-l)">Aguardando sua decisão</strong>':''),end:signed(d),endCls:d.type==='gain'?'gain':'loss',act:'notifOpen',id:d.id})).join('');
     return card('bell',`Conferência de lançamentos automáticos (${pend.length})`,rows,`<button type="button" class="link" data-act="notifScan">Revisar</button><button type="button" class="link" data-act="notifAll">Adicionar todos</button>`,true,'purple');
   }
   if(!listenerOn())return card('bell','Lançar sozinho pelas notificações',
@@ -160,7 +160,7 @@ function openNotif(id){
   const g=guessCategory(d),c=data.categories.find(c=>c.id===g.category);
   sheet('notif',isPoss(d)?possLabel(d):d.type==='gain'?'Ganho detectado':'Gasto detectado',
     `<div class="kpis" style="margin-top:12px"><div class="kpi ${d.type==='gain'?'green':'orange'}" style="grid-column:1/-1"><span class="kpi-label">${esc(d.desc||d.app)}</span><strong class="kpi-value">${signed(d)}</strong><span class="kpi-sub">${esc(d.app)} · ${when(d.ts)} · ${esc(d.payment)} · ${esc(c?c.name:'')}</span></div></div>
-     ${flags[d.id]?`<div class="notice" style="margin-top:12px;border-color:#f87171"><span class="thermo-line">${thermo(flags[d.id].heat)}<strong>${esc(GastosDupHeat[flags[d.id].heat])}</strong></span><br>${flags[d.id].kind==='entry'?`Já existe um lançamento igual: ${esc(catName(flags[d.id].entry))} de ${money(flags[d.id].entry.amount)} em ${flags[d.id].entry.date.split('-').reverse().join('/')}.`:`Outra notificação do mesmo valor chegou há poucos minutos (${esc(flags[d.id].other.app)}).`} Se for a mesma compra, toque em Ignorar.</div>`:''}${isPoss(d)?`<div class="notice" style="margin-top:12px;border-color:#fbbf24"><strong>${possLabel(d)}</strong><br>${d.type==='gain'?'Parece um dinheiro que entrou (estorno, reembolso, benefício...). Confirme se é seu antes de adicionar.':'Parece uma conta a pagar que ainda pode não ter sido paga. Adicione como gasto só quando pagar, ou ignore se já lançou.'} Ele não entra sozinho.</div>`:''}${d.type==='gain'&&!isPoss(d)?'<div class="notice" style="margin-top:12px"><strong>Dinheiro que entrou</strong><br>O app não sabe se isso é renda sua, um reembolso ou dinheiro de outra pessoa. Você decide: adicionar como ganho, editar antes ou ignorar. Se quiser, decida depois — ele fica guardado aqui.</div>':''}<p class="hint">Texto da notificação:</p><div class="notif-raw">${esc(d.text||'')}</div>`,
+     ${flags[d.id]?`<div class="notice" style="margin-top:12px;border-color:#f87171"><span class="thermo-line">${thermo(flags[d.id].heat)}<strong>${esc(GastosDupHeat[flags[d.id].heat])}</strong></span><br>${flags[d.id].kind==='entry'?`Já existe um lançamento igual: ${esc(catName(flags[d.id].entry))} de ${money(flags[d.id].entry.amount)} em ${flags[d.id].entry.date.split('-').reverse().join('/')}.`:`Outra notificação do mesmo valor chegou há poucos minutos (${esc(flags[d.id].other.app)}).`} Se for a mesma compra, toque em Ignorar.</div>`:''}${isPoss(d)?`<div class="notice" style="margin-top:12px;border-color:var(--warn)"><strong>${possLabel(d)}</strong><br>${d.type==='gain'?'Parece um dinheiro que entrou (estorno, reembolso, benefício...). Confirme se é seu antes de adicionar.':'Parece uma conta a pagar que ainda pode não ter sido paga. Adicione como gasto só quando pagar, ou ignore se já lançou.'} Ele não entra sozinho.</div>`:''}${d.type==='gain'&&!isPoss(d)?'<div class="notice" style="margin-top:12px"><strong>Dinheiro que entrou</strong><br>O app não sabe se isso é renda sua, um reembolso ou dinheiro de outra pessoa. Você decide: adicionar como ganho, editar antes ou ignorar. Se quiser, decida depois — ele fica guardado aqui.</div>':''}<p class="hint">Texto da notificação:</p><div class="notif-raw">${esc(d.text||'')}</div>`,
     `${d.type==='gain'||isPoss(d)?'<button type="button" class="btn block" data-act="close" style="flex-basis:100%">Decidir depois</button>':''}${isPoss(d)&&d.type==='loss'?`<button type="button" class="btn block" style="flex-basis:100%" data-act="notifRemind" data-id="${esc(d.id)}">Criar lembrete de pagamento</button>`:''}<button type="button" class="btn" data-act="notifSkip" data-id="${esc(d.id)}">Ignorar</button><button type="button" class="btn" data-act="notifEdit" data-id="${esc(d.id)}">Editar</button><button type="button" class="btn primary" data-act="notifAdd" data-id="${esc(d.id)}">Adicionar</button>`);
 }
 const afterChange=()=>{closeSheet('notif');pend=readPending();lastKey='';refresh(true)};
