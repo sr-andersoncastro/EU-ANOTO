@@ -116,3 +116,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.20.2
 - Lista de apps lidos ampliada: Banco PAN, BTG Pactual, Neon, RecargaPay, Next, Revolut e Wise (pacotes conhecidos) e reconhecimento por trecho do nome para Sofisa, Digio, Agibank, Banco Bari, BMG, 99Pay, XP e BV.
+
+### v1.21.0
+- Início com visual de pastas coloridas: os 4 indicadores viram pastas (verde, coral, turquesa, lima) com ícone redondo e número grande, e os últimos lançamentos viram o cartão de pastas empilhadas.
