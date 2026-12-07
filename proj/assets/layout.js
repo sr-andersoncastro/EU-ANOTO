@@ -141,30 +141,18 @@ const exportBtns=()=>`<div class="mk-exp"><button type="button" class="orange" d
 const blocks=es=>controle(es)+comparacao()+rings(es)+evolucao(es)+fontes(es);
 
 
-/* ---- Início em cartões pastel ---- */
-let deckParts=[];
-function toPart(html){
-  if(!html)return null;
-  const t=document.createElement('template');t.innerHTML=html.trim();
-  const c=t.content.querySelector('.card');if(!c)return null;
-  const h=c.querySelector('h2');
-  let ti=h?h.textContent.trim().replace(/^Conferência de /,''):'';ti=ti.charAt(0).toUpperCase()+ti.slice(1);
-  return{title:ti,link:(c.querySelector('.card-head .link')||{outerHTML:''}).outerHTML,body:(c.querySelector('.card-body')||{innerHTML:''}).innerHTML,n:c.querySelectorAll('.row').length};
-}
+/* ---- Início em pastas coloridas ---- */
 const FOLDER='M24 0H78C96 0 100 8 104 14C110 24 116 26 126 26H146A24 24 0 0 1 170 50V136A24 24 0 0 1 146 160H24A24 24 0 0 1 0 136V24A24 24 0 0 1 24 0Z';
-const FC={lime:'#dcf15a',green:'#9be15d',coral:'#ff7f5c',teal:'#2bbbc0'};
-/* Pasta clicável: só o desenho (path) recebe o toque, então pastas sobrepostas continuam clicáveis. */
-function ftile(color,icon,big,label,attrs,i,badge,isText){
-  return `<button type="button" class="fd" style="z-index:${i+1}" ${attrs}><svg viewBox="0 0 170 160" preserveAspectRatio="none" aria-hidden="true"><path d="${FOLDER}" fill="${color}"/><path d="${FOLDER}" fill="url(#fdg)"/></svg><span class="fd-ic">${ic(icon)}</span>${badge?`<span class="fd-b">${badge}</span>`:''}<span class="fd-tx"><strong class="${isText?'t':big.length>11?'long':''}">${big}</strong><small>${esc(label)}</small></span></button>`;
+function folder(color,icon,value,label,sub){
+  return `<div class="fd" style="--fc:${color}"><svg viewBox="0 0 170 160" preserveAspectRatio="none" aria-hidden="true"><path d="${FOLDER}" fill="${color}"/><path d="${FOLDER}" fill="url(#fdg)" /></svg><span class="fd-ic">${ic(icon)}</span><strong${value.length>11?' class="long"':''}>${value}</strong><small>${label}</small><em>${sub}</em></div>`;
 }
-Object.assign(acts,{tileOpen:el=>{const p=deckParts[Number(el.dataset.v)];if(!p)return;sheet('tile',p.title,`${p.link?`<div class="dk-lk">${p.link}</div>`:''}<div style="margin-top:8px">${p.body}</div>`)}});
 const TOP='M28 0H196C214 0 218 8 224 14C230 24 238 26 250 26H332A28 28 0 0 1 360 54V60H0V28A28 28 0 0 1 28 0Z';
 function stack(es){
   const r=es.slice().sort(byRecent).slice(0,4);
   const rows=r.map(x=>{const g=x.type==='gain';
     return `<div class="fs-row"><span class="fd-ic">${ic(g?'up':'down')}</span><span class="fs-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b>${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="fs-empty">Nenhum lançamento neste período.</p>';
   const top=c=>`<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg>`;
-  return `<section class="fs"><div class="fs-l l1">${top(FC.coral)}</div><div class="fs-l l2">${top(FC.green)}</div><div class="fs-front"><div class="fs-tab">${top(FC.lime)}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
+  return `<section class="fs"><div class="fs-l l1">${top('#ff7f5c')}</div><div class="fs-l l2">${top('#9be15d')}</div><div class="fs-front"><div class="fs-tab">${top('#dcf15a')}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
 }
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 function autoCard(C){
@@ -178,20 +166,11 @@ Object.assign(acts,{
   newGain:()=>{entryDialog();draft.type='gain';draft.category='';draft.item='';entryForm()}
 });
 PAGES['Início']=()=>{
-  const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today())),n=ty=>es.filter(x=>x.type===ty).length;
-  deckParts=[autoCard(C),GastosLembretes.billsCard(),GastosLembretes.recurringCard(),GastosOrc.card(),GastosParcelas.card(),GastosContas.homeCard()].map(toPart);
-  const items=[
-    [FC.coral,'down','Inserir gastos','Dinheiro que saiu','data-act="newLoss"','',1],
-    [FC.green,'up','Inserir ganhos','Dinheiro que entrou','data-act="newGain"','',1],
-    [FC.green,'up',money(t.gain),'Ganhos · '+n('gain'),'data-act="goto" data-v="Relatórios"','',0],
-    [FC.coral,'down',money(t.loss),'Gastos · '+n('loss'),'data-act="goto" data-v="Relatórios"','',0],
-    [FC.teal,'wallet',sgn(t.net),'Saldo do período','data-act="goto" data-v="Relatórios"','',0],
-    [FC.lime,'dollar',sgn(data.opening+all.net),'Disponível hoje','data-act="goto" data-v="Relatórios"','',0]
-  ];
-  const pc=[[FC.coral,'bell','Nada novo'],[FC.green,'bell','Nada cadastrado'],[FC.lime,'repeat','Cadastre'],[FC.teal,'target',''],[FC.coral,'wallet',''],[FC.green,'wallet','']];
-  deckParts.forEach((p,i)=>{if(!p)return;const bd=(/\((\d+)\)/.exec(p.title)||[])[1]||'';items.push([pc[i][0],pc[i][1],p.n?`${p.n} ${p.n===1?'item':'itens'}`:pc[i][2],p.title.replace(/\s*\(\d+\)$/,''),`data-act="tileOpen" data-v="${i}"`,bd,0])});
-  const grid=items.map((x,i)=>ftile(x[0],x[1],x[2],x[3],x[4],i,x[5],x[6])).join('');
-  return `<div class="mk">${C.dupCard?C.dupCard():''}<svg class="fd-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg><div class="fd-grid">${grid}</div>${stack(es)}</div>`;
+  const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today()));
+  const n=ty=>es.filter(x=>x.type===ty).length;
+  const k=`<div class="fd-grid"><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg>${folder('#9be15d','up',money(t.gain),'Ganhos',n('gain')+' no período')}${folder('#ff7f5c','down',money(t.loss),'Gastos',n('loss')+' no período')}${folder('#2bbbc0','wallet',sgn(t.net),'Saldo do período',t.net>=0?'Positivo':'Negativo')}${folder('#dcf15a','dollar',sgn(data.opening+all.net),'Disponível hoje','Com saldo inicial')}</div>`;
+  const recents=es.slice().sort(byRecent).slice(0,5);
+  return `<div class="mk">${insert()}${GastosLembretes.recurringCard()}${autoCard(C)}${C.dupCard?C.dupCard():''}${GastosLembretes.billsCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${stack(es)}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */

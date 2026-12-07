@@ -120,11 +120,5 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 ### v1.21.0
 - Início com visual de pastas coloridas: os 4 indicadores viram pastas (verde, coral, turquesa, lima) com ícone redondo e número grande, e os últimos lançamentos viram o cartão de pastas empilhadas.
 
-### v1.22.0
-- Início com pilha de pastas: Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta ficam uma sobre a outra; ao tocar numa pasta ela vem para a frente e abre o conteúdo. Corrigida a grade das pastas de indicadores (Ganhos aparecia deslocado).
-
-### v1.23.0
-- Início redesenhado em cartões pastel (rosa, pêssego, lavanda, menta, coral): resumo do período, blocos Inserir gastos / Inserir ganhos, Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta (cada um abre o conteúdo numa janela) e lista branca de últimos lançamentos.
-
-### v1.24.0
-- Início com as cores e o formato de pasta do modelo (lima, verde, coral, turquesa): todos os blocos (Inserir gastos/ganhos, indicadores, lançamentos automáticos, boletos, recorrentes, orçamento, parcelas, saldo por conta) são pastas sobrepostas e todas clicáveis; últimos lançamentos no cartão de pastas empilhadas.
+### Retorno à v1.21.0
+- Pedido do usuário: voltar ao visual da v1.21.0 (Início com pastas coloridas). As versões 1.22.0 a 1.24.0 (pilha de pastas, cartões pastel e pastas sobrepostas) foram desfeitas; continuam no histórico do git. O número interno da versão (versionCode) subiu para 40 apenas para o Android aceitar instalar por cima, sem apagar dados.
