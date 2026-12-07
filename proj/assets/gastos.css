@@ -436,31 +436,3 @@ html[data-theme="light"] .mk-panel{background:rgba(255,255,255,.6)}
 
 .mk-ins .card-body{padding:2px 10px 12px}.mk-ins .hint{margin:0 0 8px;font-size:13px}.mk-ins .btn{min-height:46px;font-size:15px}
 .mk-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 12px}.mk-add .btn{font-size:13px;padding:8px 6px;gap:6px}
-
-/* ---- Início em pastas coloridas ---- */
-.fd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.fd{position:relative;aspect-ratio:170/160;min-width:0;color:#0b0d12;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
-.fd svg{position:absolute;inset:0;width:100%;height:100%}
-.fd .fd-ic{position:absolute;left:14%;top:9%;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0b0d12;color:#fff}
-.fd .fd-ic .ic{width:20px;height:20px}
-.fd strong{position:absolute;left:12%;right:6%;bottom:30%;font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}
-.fd strong.long{font-size:17px}
-.fd small{position:absolute;left:12%;bottom:17%;font-size:14px;font-weight:700}
-.fd em{position:absolute;left:12%;bottom:8%;font-style:normal;font-size:12px;opacity:.6}
-.fs{position:relative;margin:30px 0 16px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
-.fs-l{position:absolute;left:0;right:0;height:42px}.fs-l svg,.fs-tab>svg{display:block;width:100%;height:100%}
-.fs-l.l1{top:-26px}.fs-l.l2{top:-13px}
-.fs-front{position:relative}
-.fs-tab{position:relative;height:42px}
-.fs-tab h2{position:absolute;left:5%;top:9px;margin:0;font-size:15px;font-weight:800;color:#0b0d12;font-style:normal}
-.fs-tab .link{position:absolute;right:6%;top:3px;font-size:12px;font-weight:700;color:#0b0d12;white-space:nowrap}
-.fs-body{background:#dcf15a;border-radius:0 0 28px 28px;margin-top:-1px;padding:2px 16px 14px;color:#0b0d12}
-.fs-row{display:flex;align-items:center;gap:12px;padding:10px 0}
-.fs-row .fd-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#0b0d12;color:#fff}
-.fs-row .fd-ic .ic{width:20px;height:20px}
-.fs-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.fs-t strong{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fs-t small{font-size:12px;opacity:.55}
-.fs-row b{font-size:16px;font-weight:800;white-space:nowrap}
-.fs-empty{margin:14px 0;text-align:center;opacity:.6}
-.fs-tab .link,.fs-tab .link:visited{color:#0b0d12!important;background:none!important;text-shadow:none!important}

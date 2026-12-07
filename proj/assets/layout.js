@@ -140,20 +140,6 @@ function fontes(es){
 const exportBtns=()=>`<div class="mk-exp"><button type="button" class="orange" data-act="export" data-v="pdf">${ic('file')}PDF</button><button type="button" class="green" data-act="export" data-v="xlsx">${ic('table')}Excel</button></div>`;
 const blocks=es=>controle(es)+comparacao()+rings(es)+evolucao(es)+fontes(es);
 
-
-/* ---- Início em pastas coloridas ---- */
-const FOLDER='M24 0H78C96 0 100 8 104 14C110 24 116 26 126 26H146A24 24 0 0 1 170 50V136A24 24 0 0 1 146 160H24A24 24 0 0 1 0 136V24A24 24 0 0 1 24 0Z';
-function folder(color,icon,value,label,sub){
-  return `<div class="fd" style="--fc:${color}"><svg viewBox="0 0 170 160" preserveAspectRatio="none" aria-hidden="true"><path d="${FOLDER}" fill="${color}"/><path d="${FOLDER}" fill="url(#fdg)" /></svg><span class="fd-ic">${ic(icon)}</span><strong${value.length>11?' class="long"':''}>${value}</strong><small>${label}</small><em>${sub}</em></div>`;
-}
-const TOP='M28 0H196C214 0 218 8 224 14C230 24 238 26 250 26H332A28 28 0 0 1 360 54V60H0V28A28 28 0 0 1 28 0Z';
-function stack(es){
-  const r=es.slice().sort(byRecent).slice(0,4);
-  const rows=r.map(x=>{const g=x.type==='gain';
-    return `<div class="fs-row"><span class="fd-ic">${ic(g?'up':'down')}</span><span class="fs-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b>${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="fs-empty">Nenhum lançamento neste período.</p>';
-  const top=c=>`<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg>`;
-  return `<section class="fs"><div class="fs-l l1">${top('#ff7f5c')}</div><div class="fs-l l2">${top('#9be15d')}</div><div class="fs-front"><div class="fs-tab">${top('#dcf15a')}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
-}
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 function autoCard(C){
   const ib=C.inboxCard?C.inboxCard():'';
@@ -168,9 +154,9 @@ Object.assign(acts,{
 PAGES['Início']=()=>{
   const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today()));
   const n=ty=>es.filter(x=>x.type===ty).length;
-  const k=`<div class="fd-grid"><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg>${folder('#9be15d','up',money(t.gain),'Ganhos',n('gain')+' no período')}${folder('#ff7f5c','down',money(t.loss),'Gastos',n('loss')+' no período')}${folder('#2bbbc0','wallet',sgn(t.net),'Saldo do período',t.net>=0?'Positivo':'Negativo')}${folder('#dcf15a','dollar',sgn(data.opening+all.net),'Disponível hoje','Com saldo inicial')}</div>`;
+  const k=`<div class="mk-kpis">${kp('green','up','Ganhos',money(t.gain),n('gain')+' no período')}${kp('orange','down','Gastos',money(t.loss),n('loss')+' no período')}${kp('blue','wallet','Saldo do período',sgn(t.net),t.net>=0?'Positivo':'Negativo')}${kp('purple','dollar','Disponível hoje',sgn(data.opening+all.net),'Com saldo inicial')}</div>`;
   const recents=es.slice().sort(byRecent).slice(0,5);
-  return `<div class="mk">${insert()}${GastosLembretes.recurringCard()}${autoCard(C)}${C.dupCard?C.dupCard():''}${GastosLembretes.billsCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${stack(es)}</div>`;
+  return `<div class="mk">${insert()}${GastosLembretes.recurringCard()}${autoCard(C)}${C.dupCard?C.dupCard():''}${GastosLembretes.billsCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${card('list','Últimos lançamentos',entryList(recents),`<button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos${ic('chevron')}</button>`,true,'blue')}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */
