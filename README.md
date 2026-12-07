@@ -125,3 +125,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.23.0
 - Início redesenhado em cartões pastel (rosa, pêssego, lavanda, menta, coral): resumo do período, blocos Inserir gastos / Inserir ganhos, Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta (cada um abre o conteúdo numa janela) e lista branca de últimos lançamentos.
+
+### v1.24.0
+- Início com as cores e o formato de pasta do modelo (lima, verde, coral, turquesa): todos os blocos (Inserir gastos/ganhos, indicadores, lançamentos automáticos, boletos, recorrentes, orçamento, parcelas, saldo por conta) são pastas sobrepostas e todas clicáveis; últimos lançamentos no cartão de pastas empilhadas.

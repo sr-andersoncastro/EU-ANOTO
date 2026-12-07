@@ -151,21 +151,20 @@ function toPart(html){
   let ti=h?h.textContent.trim().replace(/^Conferência de /,''):'';ti=ti.charAt(0).toUpperCase()+ti.slice(1);
   return{title:ti,link:(c.querySelector('.card-head .link')||{outerHTML:''}).outerHTML,body:(c.querySelector('.card-body')||{innerHTML:''}).innerHTML,n:c.querySelectorAll('.row').length};
 }
-const PC={pink:'#e9b8b8',peach:'#fbd9c0',lav:'#d3d0fb',mint:'#b8e8e0',coral:'#f99c9c'};
-function tile(color,icon,title,sub,foot,attrs,badge){
-  return `<button type="button" class="pt" style="--pc:${color}" ${attrs}><span class="pt-t">${esc(title)}</span><span class="pt-ic">${ic(icon)}</span>${badge?`<span class="pt-b">${badge}</span>`:''}<span class="pt-s">${sub}</span><span class="pt-f">${esc(foot)}<i>${ic('chevron')}</i></span></button>`;
+const FOLDER='M24 0H78C96 0 100 8 104 14C110 24 116 26 126 26H146A24 24 0 0 1 170 50V136A24 24 0 0 1 146 160H24A24 24 0 0 1 0 136V24A24 24 0 0 1 24 0Z';
+const FC={lime:'#dcf15a',green:'#9be15d',coral:'#ff7f5c',teal:'#2bbbc0'};
+/* Pasta clicável: só o desenho (path) recebe o toque, então pastas sobrepostas continuam clicáveis. */
+function ftile(color,icon,big,label,attrs,i,badge,isText){
+  return `<button type="button" class="fd" style="z-index:${i+1}" ${attrs}><svg viewBox="0 0 170 160" preserveAspectRatio="none" aria-hidden="true"><path d="${FOLDER}" fill="${color}"/><path d="${FOLDER}" fill="url(#fdg)"/></svg><span class="fd-ic">${ic(icon)}</span>${badge?`<span class="fd-b">${badge}</span>`:''}<span class="fd-tx"><strong class="${isText?'t':big.length>11?'long':''}">${big}</strong><small>${esc(label)}</small></span></button>`;
 }
 Object.assign(acts,{tileOpen:el=>{const p=deckParts[Number(el.dataset.v)];if(!p)return;sheet('tile',p.title,`${p.link?`<div class="dk-lk">${p.link}</div>`:''}<div style="margin-top:8px">${p.body}</div>`)}});
-function resumo(es){
-  const t=totals(es),all=totals(data.entries.filter(x=>x.date<=today())),v=x=>money(x).replace(/R\$\s*/,'');
-  const m=(l,x,c)=>`<div><small>${l}</small><strong${c?` class="${c}"`:''}>${x}</strong></div>`;
-  return `<section class="pr" style="--pc:${PC.pink}"><div class="pr-h"><span class="pt-ic">${ic('chart')}</span><div><b>Resumo do período</b><small>${esc(period)}</small></div></div><div class="pr-m">${m('Ganhos',v(t.gain))}${m('Gastos',v(t.loss))}${m('Saldo',(t.net<0?'-':'')+v(Math.abs(t.net)),t.net<0?'neg':'')}${m('Disponível',(data.opening+all.net<0?'-':'')+v(Math.abs(data.opening+all.net)))}</div><div class="pr-f"><span>${esc(period)}</span><button type="button" data-act="goto" data-v="Relatórios">Ver relatório</button></div></section>`;
-}
-function recentes(es){
-  const r=es.slice().sort(byRecent).slice(0,5);
+const TOP='M28 0H196C214 0 218 8 224 14C230 24 238 26 250 26H332A28 28 0 0 1 360 54V60H0V28A28 28 0 0 1 28 0Z';
+function stack(es){
+  const r=es.slice().sort(byRecent).slice(0,4);
   const rows=r.map(x=>{const g=x.type==='gain';
-    return `<div class="rc"><span class="rc-i ${g?'g':'l'}">${ic(g?'up':'down')}</span><span class="rc-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b class="${g?'g':'l'}">${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="rc-e">Nenhum lançamento neste período.</p>';
-  return `<section class="rcs"><div class="rcs-h"><b>Últimos lançamentos</b><button type="button" data-act="goto" data-v="Extrato">Ver todos</button></div>${rows}</section>`;
+    return `<div class="fs-row"><span class="fd-ic">${ic(g?'up':'down')}</span><span class="fs-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b>${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="fs-empty">Nenhum lançamento neste período.</p>';
+  const top=c=>`<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg>`;
+  return `<section class="fs"><div class="fs-l l1">${top(FC.coral)}</div><div class="fs-l l2">${top(FC.green)}</div><div class="fs-front"><div class="fs-tab">${top(FC.lime)}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
 }
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 function autoCard(C){
@@ -179,13 +178,20 @@ Object.assign(acts,{
   newGain:()=>{entryDialog();draft.type='gain';draft.category='';draft.item='';entryForm()}
 });
 PAGES['Início']=()=>{
-  const es=entries(),C=window.GastosCore||{};
+  const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today())),n=ty=>es.filter(x=>x.type===ty).length;
   deckParts=[autoCard(C),GastosLembretes.billsCard(),GastosLembretes.recurringCard(),GastosOrc.card(),GastosParcelas.card(),GastosContas.homeCard()].map(toPart);
-  const [pa,pb,pr,po,pp,pc]=deckParts;
-  const T=(p,i,color,icon,sub0)=>p?tile(color,icon,p.title.replace(/\s*\(\d+\)$/,''),p.n?`${p.n} ${p.n===1?'item':'itens'}`:sub0,'Abrir',`data-act="tileOpen" data-v="${i}"`,(/\((\d+)\)/.exec(p.title)||[])[1]||''):'';
-  const grid=tile(PC.coral,'down','Inserir gastos','Dinheiro que saiu','Novo gasto','data-act="newLoss"')+tile(PC.mint,'up','Inserir ganhos','Dinheiro que entrou','Novo ganho','data-act="newGain"')+
-    T(pa,0,PC.lav,'bell','Nada para conferir')+T(pb,1,PC.peach,'bell','Nada cadastrado')+T(pr,2,PC.pink,'repeat','Cadastre o que se repete')+T(po,3,PC.lav,'target','')+T(pp,4,PC.mint,'wallet','')+T(pc,5,PC.peach,'wallet','');
-  return `<div class="mk pz">${C.dupCard?C.dupCard():''}${resumo(es)}<div class="pt-grid">${grid}</div>${recentes(es)}</div>`;
+  const items=[
+    [FC.coral,'down','Inserir gastos','Dinheiro que saiu','data-act="newLoss"','',1],
+    [FC.green,'up','Inserir ganhos','Dinheiro que entrou','data-act="newGain"','',1],
+    [FC.green,'up',money(t.gain),'Ganhos · '+n('gain'),'data-act="goto" data-v="Relatórios"','',0],
+    [FC.coral,'down',money(t.loss),'Gastos · '+n('loss'),'data-act="goto" data-v="Relatórios"','',0],
+    [FC.teal,'wallet',sgn(t.net),'Saldo do período','data-act="goto" data-v="Relatórios"','',0],
+    [FC.lime,'dollar',sgn(data.opening+all.net),'Disponível hoje','data-act="goto" data-v="Relatórios"','',0]
+  ];
+  const pc=[[FC.coral,'bell','Nada novo'],[FC.green,'bell','Nada cadastrado'],[FC.lime,'repeat','Cadastre'],[FC.teal,'target',''],[FC.coral,'wallet',''],[FC.green,'wallet','']];
+  deckParts.forEach((p,i)=>{if(!p)return;const bd=(/\((\d+)\)/.exec(p.title)||[])[1]||'';items.push([pc[i][0],pc[i][1],p.n?`${p.n} ${p.n===1?'item':'itens'}`:pc[i][2],p.title.replace(/\s*\(\d+\)$/,''),`data-act="tileOpen" data-v="${i}"`,bd,0])});
+  const grid=items.map((x,i)=>ftile(x[0],x[1],x[2],x[3],x[4],i,x[5],x[6])).join('');
+  return `<div class="mk">${C.dupCard?C.dupCard():''}<svg class="fd-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg><div class="fd-grid">${grid}</div>${stack(es)}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */
