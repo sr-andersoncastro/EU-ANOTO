@@ -38,6 +38,10 @@ public class ParserTest {
     }
 
     public static void main(String[] a) {
+        ok("InfinitePay", "Você pagou R$ 45,90 em MERCADO EXTRA com o cartão", "loss", 4590, "MERCADO EXTRA", null);
+        ok("InfinitePay", "Pagamento de R$ 89,90 realizado", "loss", 8990, null, null);
+        ok("Transferência", "Transferência de R$ 70,00 enviada", "loss", 7000, null, null);
+        ok("InfinitePay", "Você recebeu um pagamento de R$ 150,00", "gain", 15000, null, null);
         ok("Compra aprovada", "Compra de R$ 45,90 aprovada em MERCADO EXTRA no cartão de crédito.", "loss", 4590, "MERCADO EXTRA", "Cartão de crédito");
         ok("Compra no débito aprovada", "R$ 1.234,56 em POSTO IPIRANGA", "loss", 123456, "POSTO IPIRANGA", "Cartão de débito");
         ok("Pix enviado", "Você enviou um Pix de R$ 120,00 para Maria Souza.", "loss", 12000, "Maria Souza", "Pix");

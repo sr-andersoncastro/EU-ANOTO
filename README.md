@@ -111,5 +111,11 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 ### v1.20.0
 - Revisão de notificações perdidas: ao ligar o serviço e sempre que o app abre, ele revisa o que ainda está na bandeja do Android e traz o que não tinha sido visto (sem duplicar). Botão "Revisar notificações perdidas" no Início e em Ajustes > Notificações.
 
-### Retorno à v1.20.0
-- Pedido do usuário: voltar à v1.20.0. As versões 1.20.1 a 1.24.0 foram desfeitas (continuam no histórico do git). O número interno (versionCode) subiu para 41 só para o Android aceitar instalar por cima, sem apagar dados.
+### v1.20.1
+- InfinitePay (io.cloudwalk.infinitepaydash) adicionada à lista de apps lidos; novas frases de saída reconhecidas ("Pagamento de R$ … realizado", "Transferência de R$ … enviada").
+
+### v1.20.2
+- Lista de apps lidos ampliada: Banco PAN, BTG Pactual, Neon, RecargaPay, Next, Revolut e Wise (pacotes conhecidos) e reconhecimento por trecho do nome para Sofisa, Digio, Agibank, Banco Bari, BMG, 99Pay, XP e BV.
+
+### Retorno à v1.20.2
+- Pedido do usuário: voltar à v1.20.2. As versões 1.21.0 a 1.24.0 foram desfeitas (continuam no histórico do git). O número interno (versionCode) subiu para 42 só para o Android aceitar instalar por cima, sem apagar dados.
