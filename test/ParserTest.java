@@ -38,6 +38,9 @@ public class ParserTest {
     }
 
     public static void main(String[] a) {
+        poss("Você tem um novo boleto", "COMPANHIA ESTADUAL DE DISTRIBUICAO DE ENERGIA - R$ 353,71", "loss", 35371, "Conta de luz");
+        poss("Você tem um novo boleto", "COMPANHIA ESTADUAL DE DISTRIBUICAO DE ENERGIA - R$ 353,71", "loss", 35371, "Companhia estadual");
+        poss("Você tem um novo boleto", "ESCOLA MUNICIPAL LTDA - R$ 1.200,00", "loss", 120000, "Mensalidade");
         ok("InfinitePay", "Você pagou R$ 45,90 em MERCADO EXTRA com o cartão", "loss", 4590, "MERCADO EXTRA", null);
         ok("InfinitePay", "Pagamento de R$ 89,90 realizado", "loss", 8990, null, null);
         ok("Transferência", "Transferência de R$ 70,00 enviada", "loss", 7000, null, null);

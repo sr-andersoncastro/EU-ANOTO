@@ -122,3 +122,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.20.3
 - Nova paleta de cores, tirada da foto de referência (rosa, pêssego, lavanda, menta e coral), aplicada em tudo (temas claro e escuro, gráficos, botões e janelas). Os cards e o layout ficam exatamente como na 1.20.2.
+
+### v1.20.4
+- Reconhece o aviso "Você tem um novo boleto" (Nubank e similares) como possível gasto, mostrando o tipo (luz, água, mensalidade...) e quem cobra. Ex.: "Conta de luz · Companhia estadual de distribuicao de energia", R$ 353,71.

@@ -181,7 +181,7 @@ public final class NotifParser {
     private static final String[] DUE = {
             "vence", "vencimento", "vencera", "a pagar", "para pagar", "pague ", "pagar ate", "pendente",
             "em aberto", "atrasad", "nova fatura", "fatura disponivel", "conta disponivel", "sua conta chegou",
-            "boleto disponivel", "2a via", "segunda via", "codigo de barras", "agendad", "sera debitad",
+            "boleto disponivel", "novo boleto", "um boleto", "boleto gerado", "boleto emitido", "boleto recebido", "2a via", "segunda via", "codigo de barras", "agendad", "sera debitad",
             "vai ser debitad", "sera cobrad", "chegou"};
     private static final String[] POSSIBLE_BLOCK = {
             "codigo de verificacao", "codigo de seguranca", "senha", "token", "oferta", "simule", "emprestimo",
@@ -247,7 +247,17 @@ public final class NotifParser {
             Matcher dm = DUE_DATE.matcher(n);
             String when = n.contains("vence hoje") ? " · vence hoje" : n.contains("vence amanha") ? " · vence amanhã" : "";
             if (when.isEmpty() && dm.find()) when = " · vence " + String.format("%02d/%02d", Integer.parseInt(dm.group(1)), Integer.parseInt(dm.group(2)));
-            d.desc = label + when;
+            // Boleto novo (ex.: Nubank): "BENEFICIÁRIO - R$ 0,00" — mostra quem cobra.
+            String who = "";
+            if (n.contains("boleto") && body != null) {
+                Matcher bm = Pattern.compile("^\\s*(.{3,80}?)\\s+-\\s+R\\$").matcher(body);
+                if (bm.find()) {
+                    who = bm.group(1).trim();
+                    if (who.equals(who.toUpperCase()) && who.length() > 3) who = who.substring(0, 1) + who.substring(1).toLowerCase();
+                    who = " · " + who;
+                }
+            }
+            d.desc = label + who + when;
             return d;
         }
         if (has(n, GAIN_POSSIBLE) && !has(n, LOSS) ) {
