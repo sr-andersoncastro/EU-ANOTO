@@ -32,7 +32,7 @@ public final class Apps {
 
     private static final String[][] FUZZY = {
             {"infinitepay", "InfinitePay"}, {"bancopan", "Banco PAN"}, {"btgpactual", "BTG Pactual"},
-            {"sofisa", "Banco Sofisa Direto"}, {"sicredi", "Sicredi"}, {"sicoob", "Sicoob"}, {"banrisul", "Banrisul"}, {"safra", "Banco Safra"}, {"stone", "Stone"}, {"ailos", "Ailos"}, {"unicred", "Unicred"}, {"bancodobrasil", "Banco do Brasil"}, {"digio", "Digio"}, {"agibank", "Agibank"},
+            {"sofisa", "Banco Sofisa Direto"}, {"digio", "Digio"}, {"agibank", "Agibank"},
             {"bancobari", "Banco Bari"}, {"bmgbank", "Banco BMG"}, {"recargapay", "RecargaPay"},
             {"99pay", "99Pay"}, {"br.com.xp.", "Banco XP"}, {"com.xp.", "Banco XP"},
             {"br.com.bv.", "Banco BV"}, {"bancobv", "Banco BV"}

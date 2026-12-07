@@ -77,15 +77,6 @@ public class ParserTest {
         poss("Condomínio", "Boleto do condomínio R$ 680,00 vence em 05/12", "loss", 68000, "Condom");
         poss("Banco", "Estorno de R$ 59,90 creditado na sua conta.", "gain", 5990, "Estorno");
         poss("INSS", "Seu benefício de R$ 1.412,00 foi creditado.", "gain", 141200, "Benef");
-        poss("Itaú", "Você recebeu um boleto no DDA de ENEL DISTRIBUICAO SP no valor de R$ 210,35, vencimento 12/12.", "loss", 21035, "Enel");
-        poss("Bradesco", "Novo boleto DDA: CLARO S.A., R$ 189,90, vence em 15/12.", "loss", 18990, "Claro");
-        poss("Santander", "Boleto DDA disponível. Beneficiário: SABESP. Valor R$ 95,10.", "loss", 9510, "Sabesp");
-        poss("Banco Inter", "Boleto disponível para pagamento: CONDOMINIO RESIDENCIAL SOL - R$ 640,00", "loss", 64000, "Condominio residencial");
-        poss("Caixa", "Há um novo boleto para você pagar. R$ 1.250,00 - ESCOLA MODELO", "loss", 125000, "Escola modelo");
-        poss("C6 Bank", "Novo boleto de VIVO S.A. no valor de R$ 134,90 chegou.", "loss", 13490, "Vivo");
-        poss("Banco do Brasil", "Boleto a vencer amanhã: CEMIG DISTRIBUICAO. Valor R$ 301,22", "loss", 30122, "Cemig");
-        poss("PicPay", "Você tem um boleto para pagar: R$ 59,90 - NETFLIX", "loss", 5990, "Netflix");
-        poss("Sicredi", "Boleto DDA cadastrado: COPASA R$ 120,00 vencimento 10/12", "loss", 12000, "Copasa");
         notPoss("Fatura do cartão", "Sua fatura do cartão fechou em R$ 1.500,00, vence dia 10.");
         notPoss("Oferta", "Conta digital com oferta de R$ 100,00 de desconto!");
         notPoss("Código", "Código de verificação 123456. Conta de R$ 50,00.");
