@@ -122,3 +122,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.22.0
 - Início com pilha de pastas: Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta ficam uma sobre a outra; ao tocar numa pasta ela vem para a frente e abre o conteúdo. Corrigida a grade das pastas de indicadores (Ganhos aparecia deslocado).
+
+### v1.23.0
+- Início redesenhado em cartões pastel (rosa, pêssego, lavanda, menta, coral): resumo do período, blocos Inserir gastos / Inserir ganhos, Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta (cada um abre o conteúdo numa janela) e lista branca de últimos lançamentos.

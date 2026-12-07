@@ -141,23 +141,8 @@ const exportBtns=()=>`<div class="mk-exp"><button type="button" class="orange" d
 const blocks=es=>controle(es)+comparacao()+rings(es)+evolucao(es)+fontes(es);
 
 
-/* ---- Início em pastas coloridas ---- */
-const FOLDER='M24 0H78C96 0 100 8 104 14C110 24 116 26 126 26H146A24 24 0 0 1 170 50V136A24 24 0 0 1 146 160H24A24 24 0 0 1 0 136V24A24 24 0 0 1 24 0Z';
-function folder(color,icon,value,label,sub){
-  return `<div class="fd" style="--fc:${color}"><svg viewBox="0 0 170 160" preserveAspectRatio="none" aria-hidden="true"><path d="${FOLDER}" fill="${color}"/><path d="${FOLDER}" fill="url(#fdg)" /></svg><span class="fd-ic">${ic(icon)}</span><strong${value.length>11?' class="long"':''}>${value}</strong><small>${label}</small><em>${sub}</em></div>`;
-}
-const TOP='M28 0H196C214 0 218 8 224 14C230 24 238 26 250 26H332A28 28 0 0 1 360 54V60H0V28A28 28 0 0 1 28 0Z';
-function stack(es){
-  const r=es.slice().sort(byRecent).slice(0,4);
-  const rows=r.map(x=>{const g=x.type==='gain';
-    return `<div class="fs-row"><span class="fd-ic">${ic(g?'up':'down')}</span><span class="fs-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b>${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="fs-empty">Nenhum lançamento neste período.</p>';
-  const top=c=>`<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg>`;
-  return `<section class="fs"><div class="fs-l l1">${top('#ff7f5c')}</div><div class="fs-l l2">${top('#9be15d')}</div><div class="fs-front"><div class="fs-tab">${top('#dcf15a')}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
-}
-
-/* ---- pilha de pastas: toque numa pasta para trazê-la para a frente ---- */
-const DK=['#ff7f5c','#9be15d','#dcf15a','#2bbbc0','#b88cff','#ffb347'];
-let deckParts=[],deckKey='';
+/* ---- Início em cartões pastel ---- */
+let deckParts=[];
 function toPart(html){
   if(!html)return null;
   const t=document.createElement('template');t.innerHTML=html.trim();
@@ -166,17 +151,21 @@ function toPart(html){
   let ti=h?h.textContent.trim().replace(/^Conferência de /,''):'';ti=ti.charAt(0).toUpperCase()+ti.slice(1);
   return{title:ti,link:(c.querySelector('.card-head .link')||{outerHTML:''}).outerHTML,body:(c.querySelector('.card-body')||{innerHTML:''}).innerHTML,n:c.querySelectorAll('.row').length};
 }
-function deckHTML(){
-  const on=Math.max(0,deckParts.findIndex(p=>p.title===deckKey));
-  return `<section class="deck">${deckParts.map((p,i)=>{const c=DK[i%DK.length];
-    return `<div class="dk-f${i===on?' on':''}" style="--fc:${c}"><button type="button" class="dk-tab" data-act="deckOpen" data-v="${i}" aria-expanded="${i===on}"><svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg><span class="dk-t">${esc(p.title)}</span><span class="dk-s">${p.n?p.n+(p.n===1?' item':' itens'):''}</span></button><div class="dk-body">${p.link?`<div class="dk-lk">${p.link}</div>`:''}${p.body}</div></div>`}).join('')}</section>`;
+const PC={pink:'#e9b8b8',peach:'#fbd9c0',lav:'#d3d0fb',mint:'#b8e8e0',coral:'#f99c9c'};
+function tile(color,icon,title,sub,foot,attrs,badge){
+  return `<button type="button" class="pt" style="--pc:${color}" ${attrs}><span class="pt-t">${esc(title)}</span><span class="pt-ic">${ic(icon)}</span>${badge?`<span class="pt-b">${badge}</span>`:''}<span class="pt-s">${sub}</span><span class="pt-f">${esc(foot)}<i>${ic('chevron')}</i></span></button>`;
 }
-Object.assign(acts,{deckOpen:el=>{const p=deckParts[Number(el.dataset.v)];if(!p)return;deckKey=p.title;const d=document.querySelector('.deck');if(d)d.outerHTML=deckHTML()}});
-function deck(auto,bills){
-  const urgent=GastosLembretes.assistCard();
-  deckParts=[auto,bills,GastosLembretes.recurringCard(),GastosOrc.card(),GastosParcelas.card(),GastosContas.homeCard()].map(toPart).filter(Boolean);
-  if(!deckParts.some(p=>p.title===deckKey)){const pend=/\(\d+\)/.test(deckParts[0]?deckParts[0].title:'');deckKey=(pend||!urgent?deckParts[0]:deckParts[1]||deckParts[0]).title}
-  return deckHTML();
+Object.assign(acts,{tileOpen:el=>{const p=deckParts[Number(el.dataset.v)];if(!p)return;sheet('tile',p.title,`${p.link?`<div class="dk-lk">${p.link}</div>`:''}<div style="margin-top:8px">${p.body}</div>`)}});
+function resumo(es){
+  const t=totals(es),all=totals(data.entries.filter(x=>x.date<=today())),v=x=>money(x).replace(/R\$\s*/,'');
+  const m=(l,x,c)=>`<div><small>${l}</small><strong${c?` class="${c}"`:''}>${x}</strong></div>`;
+  return `<section class="pr" style="--pc:${PC.pink}"><div class="pr-h"><span class="pt-ic">${ic('chart')}</span><div><b>Resumo do período</b><small>${esc(period)}</small></div></div><div class="pr-m">${m('Ganhos',v(t.gain))}${m('Gastos',v(t.loss))}${m('Saldo',(t.net<0?'-':'')+v(Math.abs(t.net)),t.net<0?'neg':'')}${m('Disponível',(data.opening+all.net<0?'-':'')+v(Math.abs(data.opening+all.net)))}</div><div class="pr-f"><span>${esc(period)}</span><button type="button" data-act="goto" data-v="Relatórios">Ver relatório</button></div></section>`;
+}
+function recentes(es){
+  const r=es.slice().sort(byRecent).slice(0,5);
+  const rows=r.map(x=>{const g=x.type==='gain';
+    return `<div class="rc"><span class="rc-i ${g?'g':'l'}">${ic(g?'up':'down')}</span><span class="rc-t"><strong>${esc(x.description||catName(x))}</strong><small>${esc(br(x.date))} · ${esc(x.payment||'')}</small></span><b class="${g?'g':'l'}">${g?'+':'−'} ${money(x.amount)}</b></div>`}).join('')||'<p class="rc-e">Nenhum lançamento neste período.</p>';
+  return `<section class="rcs"><div class="rcs-h"><b>Últimos lançamentos</b><button type="button" data-act="goto" data-v="Extrato">Ver todos</button></div>${rows}</section>`;
 }
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 function autoCard(C){
@@ -190,11 +179,13 @@ Object.assign(acts,{
   newGain:()=>{entryDialog();draft.type='gain';draft.category='';draft.item='';entryForm()}
 });
 PAGES['Início']=()=>{
-  const es=entries(),C=window.GastosCore||{},t=totals(es),all=totals(data.entries.filter(x=>x.date<=today()));
-  const n=ty=>es.filter(x=>x.type===ty).length;
-  const k=`<div class="fd-grid"><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg>${folder('#9be15d','up',money(t.gain),'Ganhos',n('gain')+' no período')}${folder('#ff7f5c','down',money(t.loss),'Gastos',n('loss')+' no período')}${folder('#2bbbc0','wallet',sgn(t.net),'Saldo do período',t.net>=0?'Positivo':'Negativo')}${folder('#dcf15a','dollar',sgn(data.opening+all.net),'Disponível hoje','Com saldo inicial')}</div>`;
-  const recents=es.slice().sort(byRecent).slice(0,5);
-  return `<div class="mk">${insert()}${C.dupCard?C.dupCard():''}${deck(autoCard(C),GastosLembretes.billsCard())}${k}${stack(es)}</div>`;
+  const es=entries(),C=window.GastosCore||{};
+  deckParts=[autoCard(C),GastosLembretes.billsCard(),GastosLembretes.recurringCard(),GastosOrc.card(),GastosParcelas.card(),GastosContas.homeCard()].map(toPart);
+  const [pa,pb,pr,po,pp,pc]=deckParts;
+  const T=(p,i,color,icon,sub0)=>p?tile(color,icon,p.title.replace(/\s*\(\d+\)$/,''),p.n?`${p.n} ${p.n===1?'item':'itens'}`:sub0,'Abrir',`data-act="tileOpen" data-v="${i}"`,(/\((\d+)\)/.exec(p.title)||[])[1]||''):'';
+  const grid=tile(PC.coral,'down','Inserir gastos','Dinheiro que saiu','Novo gasto','data-act="newLoss"')+tile(PC.mint,'up','Inserir ganhos','Dinheiro que entrou','Novo ganho','data-act="newGain"')+
+    T(pa,0,PC.lav,'bell','Nada para conferir')+T(pb,1,PC.peach,'bell','Nada cadastrado')+T(pr,2,PC.pink,'repeat','Cadastre o que se repete')+T(po,3,PC.lav,'target','')+T(pp,4,PC.mint,'wallet','')+T(pc,5,PC.peach,'wallet','');
+  return `<div class="mk pz">${C.dupCard?C.dupCard():''}${resumo(es)}<div class="pt-grid">${grid}</div>${recentes(es)}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */
