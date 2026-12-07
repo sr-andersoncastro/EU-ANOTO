@@ -154,6 +154,30 @@ function stack(es){
   const top=c=>`<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg>`;
   return `<section class="fs"><div class="fs-l l1">${top('#ff7f5c')}</div><div class="fs-l l2">${top('#9be15d')}</div><div class="fs-front"><div class="fs-tab">${top('#dcf15a')}<h2>Últimos lançamentos</h2><button type="button" class="link" data-act="goto" data-v="Extrato">Ver todos</button></div><div class="fs-body">${rows}</div></div></section>`;
 }
+
+/* ---- pilha de pastas: toque numa pasta para trazê-la para a frente ---- */
+const DK=['#ff7f5c','#9be15d','#dcf15a','#2bbbc0','#b88cff','#ffb347'];
+let deckParts=[],deckKey='';
+function toPart(html){
+  if(!html)return null;
+  const t=document.createElement('template');t.innerHTML=html.trim();
+  const c=t.content.querySelector('.card');if(!c)return null;
+  const h=c.querySelector('h2');
+  let ti=h?h.textContent.trim().replace(/^Conferência de /,''):'';ti=ti.charAt(0).toUpperCase()+ti.slice(1);
+  return{title:ti,link:(c.querySelector('.card-head .link')||{outerHTML:''}).outerHTML,body:(c.querySelector('.card-body')||{innerHTML:''}).innerHTML,n:c.querySelectorAll('.row').length};
+}
+function deckHTML(){
+  const on=Math.max(0,deckParts.findIndex(p=>p.title===deckKey));
+  return `<section class="deck">${deckParts.map((p,i)=>{const c=DK[i%DK.length];
+    return `<div class="dk-f${i===on?' on':''}" style="--fc:${c}"><button type="button" class="dk-tab" data-act="deckOpen" data-v="${i}" aria-expanded="${i===on}"><svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true"><path d="${TOP}" fill="${c}"/></svg><span class="dk-t">${esc(p.title)}</span><span class="dk-s">${p.n?p.n+(p.n===1?' item':' itens'):''}</span></button><div class="dk-body">${p.link?`<div class="dk-lk">${p.link}</div>`:''}${p.body}</div></div>`}).join('')}</section>`;
+}
+Object.assign(acts,{deckOpen:el=>{const p=deckParts[Number(el.dataset.v)];if(!p)return;deckKey=p.title;const d=document.querySelector('.deck');if(d)d.outerHTML=deckHTML()}});
+function deck(auto,bills){
+  const urgent=GastosLembretes.assistCard();
+  deckParts=[auto,bills,GastosLembretes.recurringCard(),GastosOrc.card(),GastosParcelas.card(),GastosContas.homeCard()].map(toPart).filter(Boolean);
+  if(!deckParts.some(p=>p.title===deckKey)){const pend=/\(\d+\)/.test(deckParts[0]?deckParts[0].title:'');deckKey=(pend||!urgent?deckParts[0]:deckParts[1]||deckParts[0]).title}
+  return deckHTML();
+}
 PAGES['Relatórios']=()=>`<div class="mk">${blocks(entries())}${exportBtns()}</div>`;
 function autoCard(C){
   const ib=C.inboxCard?C.inboxCard():'';
@@ -170,7 +194,7 @@ PAGES['Início']=()=>{
   const n=ty=>es.filter(x=>x.type===ty).length;
   const k=`<div class="fd-grid"><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg>${folder('#9be15d','up',money(t.gain),'Ganhos',n('gain')+' no período')}${folder('#ff7f5c','down',money(t.loss),'Gastos',n('loss')+' no período')}${folder('#2bbbc0','wallet',sgn(t.net),'Saldo do período',t.net>=0?'Positivo':'Negativo')}${folder('#dcf15a','dollar',sgn(data.opening+all.net),'Disponível hoje','Com saldo inicial')}</div>`;
   const recents=es.slice().sort(byRecent).slice(0,5);
-  return `<div class="mk">${insert()}${GastosLembretes.recurringCard()}${autoCard(C)}${C.dupCard?C.dupCard():''}${GastosLembretes.billsCard()}${k}${GastosOrc.card()}${GastosParcelas.card()}${GastosContas.homeCard()}${stack(es)}</div>`;
+  return `<div class="mk">${insert()}${C.dupCard?C.dupCard():''}${deck(autoCard(C),GastosLembretes.billsCard())}${k}${stack(es)}</div>`;
 };
 
 /* cabeçalho com intervalo de datas e menu "Entradas" */

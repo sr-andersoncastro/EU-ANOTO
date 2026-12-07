@@ -119,3 +119,6 @@ Ajustes → *Procurar duplicados* (e um aviso no Painel quando há casos certos)
 
 ### v1.21.0
 - Início com visual de pastas coloridas: os 4 indicadores viram pastas (verde, coral, turquesa, lima) com ícone redondo e número grande, e os últimos lançamentos viram o cartão de pastas empilhadas.
+
+### v1.22.0
+- Início com pilha de pastas: Lançamentos automáticos, Boletos e contas, Recorrentes, Orçamento, Parcelas e Saldo por conta ficam uma sobre a outra; ao tocar numa pasta ela vem para a frente e abre o conteúdo. Corrigida a grade das pastas de indicadores (Ganhos aparecia deslocado).

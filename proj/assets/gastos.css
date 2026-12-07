@@ -464,3 +464,24 @@ html[data-theme="light"] .mk-panel{background:rgba(255,255,255,.6)}
 .fs-row b{font-size:16px;font-weight:800;white-space:nowrap}
 .fs-empty{margin:14px 0;text-align:center;opacity:.6}
 .fs-tab .link,.fs-tab .link:visited{color:#0b0d12!important;background:none!important;text-shadow:none!important}
+
+/* ---- pilha de pastas ---- */
+.deck{margin:18px 0 10px}
+.dk-f{position:relative;margin-top:-20px;transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.dk-f:first-child{margin-top:0}
+.dk-tab{position:relative;display:block;width:100%;height:56px;padding:0;border:0;background:none;text-align:left;cursor:pointer;filter:drop-shadow(0 -2px 6px rgba(0,0,0,.45))}
+.dk-tab svg{position:absolute;inset:0;width:100%;height:100%}
+.dk-t{position:absolute;left:5%;top:9px;max-width:56%;font-size:14.5px;font-weight:800;color:#0b0d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-s{position:absolute;right:7%;top:30px;font-size:12px;font-weight:700;color:#0b0d12;opacity:.7}
+.dk-body{display:none;position:relative;margin-top:-2px;padding:12px 12px 30px;border:2px solid var(--fc);border-top:0;border-radius:0 0 24px 24px;background:#0c0e14;box-shadow:0 12px 24px -10px #000}
+.dk-f.on{z-index:2;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--fc) 45%,transparent))}
+.dk-f.on .dk-body{display:block;animation:dkIn .34s cubic-bezier(.2,.8,.2,1)}
+.dk-f:not(.on) .dk-tab:active{transform:translateY(-3px)}
+.dk-lk{display:flex;justify-content:flex-end;margin:-4px 0 6px}
+.dk-body .row{padding-left:4px;padding-right:4px}
+@keyframes dkIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dk-f.on .dk-body{animation:none}}
+
+.dk-t{font-size:13.5px;max-width:62%}
+.dk-f.on + .dk-f{margin-top:4px}
+.fd-grid>svg{position:absolute;width:0;height:0}.fd-grid{position:relative}
