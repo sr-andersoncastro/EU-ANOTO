@@ -47,6 +47,10 @@ public class ParserTest {
         ok("InfinitePay", "Você recebeu um pagamento de R$ 150,00", "gain", 15000, null, null);
         ok("Compra aprovada", "Compra de R$ 45,90 aprovada em MERCADO EXTRA no cartão de crédito.", "loss", 4590, "MERCADO EXTRA", "Cartão de crédito");
         ok("Compra no débito aprovada", "R$ 1.234,56 em POSTO IPIRANGA", "loss", 123456, "POSTO IPIRANGA", "Cartão de débito");
+        ok("Nubank", "Compra aprovada no cartão final 1234: R$ 89,90 em AMERICANAS.", "loss", 8990, null, "Cartão de crédito");
+        ok("Itaú", "Compra parcelada em 3x de R$ 100,00 em MAGAZINE LUIZA aprovada.", "loss", 10000, null, "Cartão de crédito");
+        ok("Banco", "Compra no crédito aprovada: R$ 52,00 em PADARIA CENTRAL", "loss", 5200, null, "Cartão de crédito");
+        ok("Pix no crédito", "Você fez um Pix no crédito de R$ 200,00 para Loja X.", "loss", 20000, null, "Cartão de crédito");
         ok("Pix enviado", "Você enviou um Pix de R$ 120,00 para Maria Souza.", "loss", 12000, "Maria Souza", "Pix");
         ok("Pagamento realizado", "Pagamento de boleto de R$ 289,90 realizado.", "loss", 28990, null, "Transferência");
         ok("Pix recebido", "Você recebeu um Pix de R$ 80,00 de João da Silva.", "gain", 8000, "João da Silva", "Pix");
