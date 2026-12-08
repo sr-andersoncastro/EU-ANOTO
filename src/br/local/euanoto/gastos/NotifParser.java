@@ -181,7 +181,7 @@ public final class NotifParser {
     private static final String[] DUE = {
             "vence", "vencimento", "vencera", "a pagar", "para pagar", "pague ", "pagar ate", "pendente",
             "em aberto", "atrasad", "nova fatura", "fatura disponivel", "conta disponivel", "sua conta chegou",
-            "boleto disponivel", "novo boleto", "um boleto", "boleto gerado", "boleto emitido", "boleto recebido", "2a via", "segunda via", "codigo de barras", "agendad", "sera debitad",
+            "boleto disponivel", "dda", "beneficiario", "boleto a vencer", "boleto vence", "novo boleto", "um boleto", "boleto gerado", "boleto emitido", "boleto recebido", "2a via", "segunda via", "codigo de barras", "agendad", "sera debitad",
             "vai ser debitad", "sera cobrad", "chegou"};
     private static final String[] POSSIBLE_BLOCK = {
             "codigo de verificacao", "codigo de seguranca", "senha", "token", "oferta", "simule", "emprestimo",
@@ -191,6 +191,29 @@ public final class NotifParser {
     private static final String[] GAIN_POSSIBLE = {
             "estorno", "reembolso", "restituicao", "cashback", "salario", "beneficio", "inss", "aposentadoria",
             "foi creditado", "creditamos", "credito de", "bolsa familia", "fgts", "13o", "decimo terceiro"};
+
+    private static final Pattern[] WHO = {
+            Pattern.compile("(?i)benefici[aá]rio\\s*:?\\s*(.{3,60}?)\\s*(?:[.,;]|\\s+-\\s|\\s+valor|\\s+R\\$|$)"),
+            Pattern.compile("(?i)\\bDDA\\s+de\\s+(.{3,60}?)\\s+(?:no\\s+valor|de\\s+R\\$|R\\$|,|\\.)"),
+            Pattern.compile("(?i)\\bboleto\\s+de\\s+(?!R\\$)(.{3,60}?)\\s+(?:no\\s+valor|de\\s+R\\$|R\\$)"),
+            Pattern.compile("(?i)(?:boleto[^:\\n]{0,40}|DDA\\s*):\\s*(?!R\\$)([^,.:]{3,60}?)\\s*(?:[.,]|\\s+-\\s+R\\$|\\s+R\\$|\\s+valor|$)"),
+            Pattern.compile("R\\$\\s*[\\d.]+,\\d{2}\\s+-\\s+(.{3,60}?)\\s*(?:[.,]|$)"),
+            Pattern.compile("^\\s*(?!R\\$)(.{3,80}?)\\s+-\\s+R\\$")
+    };
+
+    private static String beneficiary(String text) {
+        if (text == null) return null;
+        for (Pattern p : WHO) {
+            Matcher m = p.matcher(text);
+            if (!m.find()) continue;
+            String w = m.group(1).trim();
+            String lw = normKeep(w);
+            if (w.length() < 3 || lw.contains("r$") || lw.startsWith("boleto") || lw.startsWith("novo ") || lw.startsWith("voce") || lw.contains("vence")) continue;
+            if (w.equals(w.toUpperCase()) && w.length() > 3) w = w.substring(0, 1) + w.substring(1).toLowerCase();
+            return w;
+        }
+        return null;
+    }
 
     private static boolean isScheduled(String n) {
         return n.contains("agendad") || n.contains("sera debitad") || n.contains("vai ser debitad") || n.contains("sera cobrad");
@@ -247,15 +270,12 @@ public final class NotifParser {
             Matcher dm = DUE_DATE.matcher(n);
             String when = n.contains("vence hoje") ? " · vence hoje" : n.contains("vence amanha") ? " · vence amanhã" : "";
             if (when.isEmpty() && dm.find()) when = " · vence " + String.format("%02d/%02d", Integer.parseInt(dm.group(1)), Integer.parseInt(dm.group(2)));
-            // Boleto novo (ex.: Nubank): "BENEFICIÁRIO - R$ 0,00" — mostra quem cobra.
+            // Boleto/DDA de qualquer banco: mostra quem cobra, quando der para achar.
             String who = "";
-            if (n.contains("boleto") && body != null) {
-                Matcher bm = Pattern.compile("^\\s*(.{3,80}?)\\s+-\\s+R\\$").matcher(body);
-                if (bm.find()) {
-                    who = bm.group(1).trim();
-                    if (who.equals(who.toUpperCase()) && who.length() > 3) who = who.substring(0, 1) + who.substring(1).toLowerCase();
-                    who = " · " + who;
-                }
+            if (n.contains("boleto") || n.contains("dda")) {
+                String w = beneficiary(body == null ? original : body);
+                if (w == null) w = beneficiary(original);
+                if (w != null) who = " · " + w;
             }
             d.desc = label + who + when;
             return d;
